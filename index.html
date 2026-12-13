@@ -176,9 +176,11 @@ select,input[type=text]{min-height:44px;padding:10px 9px}
         <div class="sh">Chord</div>
         <div id="chDisp" style="font-size:10px;color:var(--txt4);line-height:1.7">generate to show</div>
         <div class="sh">Export</div>
+        <label style="display:flex;align-items:flex-start;gap:6px;font-size:10px;color:var(--txt3);line-height:1.4;margin:2px 0 6px;cursor:pointer"><input type="checkbox" id="loopChk" checked style="margin-top:2px"><span>Seamless loop <span style="color:var(--txt4)">&mdash; reverb tail wraps onto the start, length = exactly the bars</span></span></label>
         <button class="eb" id="e1">⬇ Full Track (.wav)</button>
         <button class="eb" id="e2">⬇ Stems (.zip)</button>
         <button class="eb" id="e3">♩ MIDI (.mid)</button>
+        <div id="expNote" style="font-size:9px;color:var(--txt4);line-height:1.5;margin-top:2px"></div>
         <div class="sh">History</div>
         <div id="hlist" style="display:flex;flex-direction:column;gap:4px"></div>
       </div>
@@ -220,7 +222,7 @@ select,input[type=text]{min-height:44px;padding:10px 9px}
         <span id="savedMsg" style="font-size:10px;color:var(--acc2);display:none">✓ Saved</span>
       </div>
     </div>
-    <div id="pGrid" style="flex:1;overflow-y:auto;padding:14px"></div>
+    <div style="flex:1;overflow-y:auto;padding:14px"><div id="pGrid"></div><div id="styleBox" style="margin-top:18px"></div></div>
   </div>
 
   <!-- EDITOR VIEW -->
@@ -300,7 +302,7 @@ function fmtDb(db){const n=parseFloat(db);return(n>0?'+':'')+n.toFixed(1)+' dB';
 const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const MODES={'Natural Minor':[0,2,3,5,7,8,10],'Major':[0,2,4,5,7,9,11],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Harmonic Minor':[0,2,3,5,7,8,11],'Blues':[0,3,5,6,7,10],'Pentatonic Minor':[0,3,5,7,10]};
 const PROG={'Aeolian Loop':[0,5,2,6],'Classic Minor':[0,3,4,0],'Dark Descending':[0,6,5,4],'Plagal':[0,3,0,3],'Phrygian Cadence':[0,1,0,1],'Circle of 5ths':[0,4,1,5],'Deceptive':[0,3,4,5],'Dorian Vamp':[0,1,0,1]};
-const TX={'Dark Strings':{osc:'sawtooth',a:.3,d:.2,s:.8,r:1.8},'Warm Brass':{osc:'square',a:.15,d:.1,s:.7,r:.9},'Ethereal Pad':{osc:'triangle',a:.9,d:.3,s:.95,r:3},'Bell Choir':{osc:'sine',a:.01,d:.5,s:.2,r:1.6},'Plucked':{osc:'triangle',a:.01,d:.25,s:0,r:.5},'Synth Lead':{osc:'sawtooth',a:.05,d:.1,s:.6,r:.4},'Hollow Winds':{osc:'triangle',a:.25,d:.3,s:.6,r:1.2},'Choir':{osc:'sine',a:.5,d:.2,s:.9,r:2},'Xylophone':{osc:'triangle',a:.001,d:.13,s:0,r:.08},'Vibraphone':{osc:'sine',a:.006,d:1,s:.3,r:1.5},'Timpani':{osc:'sine',a:.001,d:.75,s:.05,r:.5,membrane:true},'Drum Kit':{drums:true}};
+const TX={'Dark Strings':{osc:'sawtooth',a:.3,d:.2,s:.8,r:1.8},'Warm Brass':{osc:'square',a:.15,d:.1,s:.7,r:.9},'Ethereal Pad':{osc:'triangle',a:.9,d:.3,s:.95,r:3},'Bell Choir':{osc:'sine',a:.01,d:.5,s:.2,r:1.6},'Plucked':{osc:'triangle',a:.01,d:.25,s:0,r:.5},'Synth Lead':{osc:'sawtooth',a:.05,d:.1,s:.6,r:.4},'Hollow Winds':{osc:'triangle',a:.25,d:.3,s:.6,r:1.2},'Choir':{osc:'sine',a:.5,d:.2,s:.9,r:2},'Xylophone':{osc:'triangle',a:.001,d:.13,s:0,r:.08},'Vibraphone':{osc:'sine',a:.006,d:1,s:.3,r:1.5},'Timpani':{osc:'sine',a:.001,d:.75,s:.05,r:.5,membrane:true},'Acoustic Guitar':{guitar:'acoustic',osc:'triangle',a:.002,d:1,s:0,r:.5,trimDb:10},'Electric Guitar':{guitar:'electric',osc:'sawtooth',a:.005,d:.25,s:.55,r:.3,trimDb:0},'Distorted Guitar':{guitar:'distorted',osc:'sawtooth',a:.004,d:.15,s:.75,r:.22,trimDb:0},'Drum Kit':{drums:true}};
 const DRUM_PARTS=[{name:'Bass Drum',color:'#e06060',vel:.88},{name:'Snare',color:'#b0b0a0',vel:.72},{name:'Hi-Hat (Cl)',color:'#4ECDC4',vel:.5},{name:'Hi-Hat (Op)',color:'#3EBCB4',vel:.55},{name:'Crash',color:'#EF9F27',vel:.62},{name:'Ride',color:'#DDA020',vel:.5},{name:'Tom Hi',color:'#ED93B1',vel:.62},{name:'Tom Lo',color:'#CC7090',vel:.6},{name:'Floor Tom',color:'#AA5070',vel:.58}];
 const DSK=['kick','snare','hhc','hho','crash','ride','tomhi','tomlo','ftom'];
 const RNAMES={melody:'Melody',bass:'Bass',harmony:'Harmony',drums:'Percussion'};
@@ -317,6 +319,7 @@ const VINIT=[
   {name:'Percussion',role:'drums',color:'#e06060',register:'Mid',timbre:'Drum Kit',brightness:.5,warmth:.5,attack:.3,darkness:.5,tension:.3,motion:.5,nonHarm:0,patternType:'standard',motifStr:.5,swing:0,vol:0,solo:false,kickExtra:.12,hihatDensity:.9}
 ];
 
+const STYLE_LIB=[{"format":"generaite-music-style","version":1,"name":"Doom Crawl","tag":"Doom","notes":"Sabbath-style: slow, heavy blues-minor drag; distorted guitar riff + power-chord block, bass pedal on the tonic, half-time drums.","global":{"root":"E","mode":"Blues","chordProg":"Aeolian Loop","tempo":62,"ts":"4/4","length":16,"voices":4,"sections":4,"suspRate":0.05,"voiceLead":1,"pedalStr":0.5},"voices":[{"role":"melody","timbre":"Distorted Guitar","register":"Mid","patternType":"syncopated","vol":-2,"brightness":0.4,"attack":0.3,"motion":0.35,"nonHarm":0.1,"darkness":0.8},{"role":"bass","timbre":"Dark Strings","register":"Low","patternType":"straight","vol":1,"brightness":0.45,"attack":0.2,"motion":0.3,"darkness":0.8},{"role":"harmony","timbre":"Distorted Guitar","register":"Mid","patternType":"block","vol":-4,"brightness":0.4,"attack":0.4,"motion":0.15,"darkness":0.85},{"role":"drums","timbre":"Drum Kit","register":"Mid","patternType":"half-time","vol":-1,"kickExtra":0.1,"hihatDensity":0.3}]},{"format":"generaite-music-style","version":1,"name":"Thrash Gallop","tag":"Thrash","notes":"Fast Phrygian thrash: chugging distorted power chords over a tonic bass pedal, tense chromatic leads, busy drums.","global":{"root":"E","mode":"Phrygian","chordProg":"Phrygian Cadence","tempo":184,"ts":"4/4","length":16,"voices":4,"sections":5,"suspRate":0.05,"voiceLead":1,"pedalStr":0.6},"voices":[{"role":"melody","timbre":"Distorted Guitar","register":"High","patternType":"syncopated","vol":-2,"brightness":0.8,"attack":0.1,"motion":0.85,"nonHarm":0.25,"tension":0.8,"darkness":0.6},{"role":"bass","timbre":"Dark Strings","register":"Low","patternType":"straight","vol":0,"brightness":0.7,"attack":0.05,"motion":0.8,"tension":0.6},{"role":"harmony","timbre":"Distorted Guitar","register":"Mid","patternType":"block","vol":-5,"brightness":0.7,"attack":0.1,"motion":0.5,"tension":0.6},{"role":"drums","timbre":"Drum Kit","register":"Mid","patternType":"standard","vol":-1,"kickExtra":0.6,"hihatDensity":1}]},{"format":"generaite-music-style","version":1,"name":"French House Filter","tag":"House","notes":"Daft-Punk-era disco-house feel: four-on-floor-ish, bright looped chords, bouncy bass, repeating hook.","global":{"root":"B","mode":"Dorian","chordProg":"Dorian Vamp","tempo":123,"ts":"4/4","length":16,"voices":4,"sections":4,"suspRate":0.1},"voices":[{"role":"melody","timbre":"Synth Lead","register":"Mid","patternType":"motivic","vol":-2,"brightness":0.8,"attack":0.1,"motion":0.6,"nonHarm":0.05,"motifStr":0.95,"swing":0.15},{"role":"bass","timbre":"Plucked","register":"Low","patternType":"walking","vol":0,"brightness":0.6,"attack":0.05,"motion":0.7},{"role":"harmony","timbre":"Vibraphone","register":"Mid","patternType":"arpeggiated","vol":-3,"brightness":0.7,"attack":0.1,"motion":0.6},{"role":"drums","timbre":"Drum Kit","register":"Mid","patternType":"standard","vol":0,"kickExtra":0.05,"hihatDensity":1,"swing":0.15}]},{"format":"generaite-music-style","version":1,"name":"Space Rock Drift","tag":"Psych","notes":"Pink-Floyd-ish: slow, spacious Dorian/Mixolydian washes, long pads, sparse lyrical melody, soft half-time pulse.","global":{"root":"D","mode":"Dorian","chordProg":"Dorian Vamp","tempo":68,"ts":"4/4","length":24,"voices":4,"sections":4,"suspRate":0.3,"voiceLead":0.9,"pedalStr":0.6},"voices":[{"role":"melody","timbre":"Electric Guitar","register":"Mid","patternType":"legato","vol":-3,"brightness":0.35,"attack":0.6,"motion":0.3,"nonHarm":0.08,"darkness":0.5},{"role":"bass","timbre":"Dark Strings","register":"Low","patternType":"static","vol":-1,"brightness":0.25,"attack":0.5,"motion":0.2},{"role":"harmony","timbre":"Ethereal Pad","register":"Mid","patternType":"sustained","vol":-3,"brightness":0.3,"attack":0.9,"motion":0.1,"warmth":0.9},{"role":"drums","timbre":"Drum Kit","register":"Mid","patternType":"half-time","vol":-4,"kickExtra":0,"hihatDensity":0.4}]},{"format":"generaite-music-style","version":1,"name":"Motorik Machine","tag":"Synth","notes":"Kraftwerk-style: mechanical, clean, metronomic; minor, steady 4/4, cold bell/mallet arpeggios.","global":{"root":"A","mode":"Natural Minor","chordProg":"Circle of 5ths","tempo":112,"ts":"4/4","length":16,"voices":4,"sections":4,"suspRate":0,"voiceLead":0.9},"voices":[{"role":"melody","timbre":"Vibraphone","register":"High","patternType":"motivic","vol":-2,"brightness":0.7,"attack":0.05,"motion":0.5,"nonHarm":0,"motifStr":1.0,"tension":0},{"role":"bass","timbre":"Plucked","register":"Low","patternType":"straight","vol":0,"brightness":0.5,"attack":0.05,"motion":0.5,"nonHarm":0},{"role":"harmony","timbre":"Bell Choir","register":"Mid","patternType":"arpeggiated","vol":-4,"brightness":0.6,"attack":0.05,"motion":0.5},{"role":"drums","timbre":"Drum Kit","register":"Mid","patternType":"standard","vol":-2,"kickExtra":0,"hihatDensity":0.7}]},{"format":"generaite-music-style","version":1,"name":"Post-Rock Swell","tag":"Post-rock","notes":"Mogwai-style slow build: repeating clean-guitar arpeggios, pad-like swells, tonic pedal, quiet-to-loud sections.","global":{"root":"F#","mode":"Natural Minor","chordProg":"Dark Descending","tempo":84,"ts":"4/4","length":24,"voices":4,"sections":6,"suspRate":0.2,"voiceLead":0.8,"pedalStr":0.5},"voices":[{"role":"melody","timbre":"Electric Guitar","register":"High","patternType":"legato","vol":-3,"brightness":0.5,"attack":0.3,"motion":0.3,"nonHarm":0.05,"motifStr":0.9},{"role":"bass","timbre":"Dark Strings","register":"Low","patternType":"static","vol":-1,"brightness":0.35,"attack":0.4,"motion":0.2},{"role":"harmony","timbre":"Electric Guitar","register":"Mid","patternType":"arpeggiated","vol":-4,"brightness":0.4,"attack":0.6,"motion":0.4},{"role":"drums","timbre":"Drum Kit","register":"Mid","patternType":"half-time","vol":-2,"kickExtra":0.15,"hihatDensity":0.5}]},{"format":"generaite-music-style","version":1,"name":"NWOBHM Gallop","tag":"Metal","notes":"Iron-Maiden-style gallop: bright clean-crunch lead guitar over distorted power chords, walking bass, driving drums.","global":{"root":"B","mode":"Natural Minor","chordProg":"Classic Minor","tempo":140,"ts":"4/4","length":16,"voices":4,"sections":5,"suspRate":0.05,"voiceLead":1,"pedalStr":0.2},"voices":[{"role":"melody","timbre":"Electric Guitar","register":"High","patternType":"motivic","vol":-2,"brightness":0.75,"attack":0.15,"motion":0.75,"nonHarm":0.1,"motifStr":0.9,"tension":0.6},{"role":"bass","timbre":"Dark Strings","register":"Low","patternType":"walking","vol":0,"brightness":0.6,"attack":0.1,"motion":0.8},{"role":"harmony","timbre":"Distorted Guitar","register":"Mid","patternType":"block","vol":-5,"brightness":0.6,"attack":0.15,"motion":0.45},{"role":"drums","timbre":"Drum Kit","register":"Mid","patternType":"standard","vol":-1,"kickExtra":0.45,"hihatDensity":0.9}]},{"format":"generaite-music-style","version":1,"name":"Chiptune Boss","tag":"Chip","notes":"8-bit boss-fight: fast minor/Harmonic Minor, buzzy lead, hard-staccato arps, relentless pulse.","global":{"root":"D","mode":"Harmonic Minor","chordProg":"Phrygian Cadence","tempo":168,"ts":"4/4","length":16,"voices":4,"sections":5,"suspRate":0},"voices":[{"role":"melody","timbre":"Synth Lead","register":"High","patternType":"syncopated","vol":-2,"brightness":0.9,"attack":0.02,"motion":0.9,"nonHarm":0.05,"motifStr":0.8},{"role":"bass","timbre":"Plucked","register":"Low","patternType":"walking","vol":0,"brightness":0.6,"attack":0.02,"motion":0.8},{"role":"harmony","timbre":"Xylophone","register":"Mid","patternType":"arpeggiated","vol":-5,"brightness":0.8,"attack":0.02,"motion":0.8},{"role":"drums","timbre":"Drum Kit","register":"Mid","patternType":"standard","vol":-2,"kickExtra":0.3,"hihatDensity":1}]},{"format":"generaite-music-style","version":1,"name":"Dark Ambient Cave","tag":"Ambient","notes":"No-beat dread: low drones, slow swells, distant bells, no drums. Great for dungeons and menus.","global":{"root":"C","mode":"Phrygian","chordProg":"Dark Descending","tempo":48,"ts":"4/4","length":24,"voices":3,"sections":4,"suspRate":0.35,"pedalStr":0.8,"voiceLead":0.9},"voices":[{"role":"melody","timbre":"Bell Choir","register":"High","patternType":"legato","vol":-4,"brightness":0.3,"attack":0.5,"motion":0.1,"nonHarm":0.15,"darkness":0.9,"tension":0.7},{"role":"bass","timbre":"Dark Strings","register":"Low","patternType":"static","vol":-1,"brightness":0.15,"attack":0.8,"motion":0.05,"darkness":0.95},{"role":"harmony","timbre":"Hollow Winds","register":"Mid","patternType":"sustained","vol":-3,"brightness":0.2,"attack":0.9,"motion":0.05,"darkness":0.9}]},{"format":"generaite-music-style","version":1,"name":"Folk Campfire","tag":"Folk","notes":"Acoustic-guitar singer-songwriter feel: strummed major chords, plagal/major warmth, light shaker-ish drums, gentle swing.","global":{"root":"G","mode":"Major","chordProg":"Plagal","tempo":96,"ts":"4/4","length":16,"voices":4,"sections":4,"suspRate":0.15,"voiceLead":0.9,"chordPlaning":0,"pedalStr":0},"voices":[{"role":"melody","timbre":"Acoustic Guitar","register":"Mid","patternType":"motivic","vol":-1,"brightness":0.5,"attack":0.4,"motion":0.5,"nonHarm":0.05,"motifStr":0.8,"warmth":0.8,"swing":0.2},{"role":"bass","timbre":"Acoustic Guitar","register":"Low","patternType":"walking","vol":0,"brightness":0.35,"attack":0.4,"motion":0.4,"warmth":0.9},{"role":"harmony","timbre":"Acoustic Guitar","register":"Mid","patternType":"arpeggiated","vol":-3,"brightness":0.5,"attack":0.4,"motion":0.5,"warmth":0.8,"swing":0.2},{"role":"drums","timbre":"Drum Kit","register":"Mid","patternType":"half-time","vol":-6,"kickExtra":0,"hihatDensity":0.5,"swing":0.2}]},{"format":"generaite-music-style","version":1,"name":"Blues Shuffle","tag":"Blues","notes":"Roadhouse blues: swung shuffle, blues scale, walking bass, clean electric lead with chordal comping.","global":{"root":"A","mode":"Blues","chordProg":"Classic Minor","tempo":108,"ts":"4/4","length":16,"voices":4,"sections":4,"suspRate":0.05,"voiceLead":0.9,"chordPlaning":0,"pedalStr":0},"voices":[{"role":"melody","timbre":"Electric Guitar","register":"Mid","patternType":"syncopated","vol":-1,"brightness":0.6,"attack":0.2,"motion":0.55,"nonHarm":0.15,"tension":0.5,"swing":0.9},{"role":"bass","timbre":"Plucked","register":"Low","patternType":"walking","vol":0,"brightness":0.4,"attack":0.2,"motion":0.5,"swing":0.9},{"role":"harmony","timbre":"Electric Guitar","register":"Mid","patternType":"fillgaps","vol":-5,"brightness":0.45,"attack":0.2,"motion":0.4,"swing":0.9},{"role":"drums","timbre":"Drum Kit","register":"Mid","patternType":"standard","vol":-2,"kickExtra":0.05,"hihatDensity":0.6,"swing":0.9}]},{"format":"generaite-music-style","version":1,"name":"Western Duel","tag":"Cinematic","notes":"Spaghetti-western tension: Phrygian dread, sparse twangy guitar, timpani pulse, long pedal tones.","global":{"root":"E","mode":"Phrygian","chordProg":"Phrygian Cadence","tempo":78,"ts":"4/4","length":16,"voices":4,"sections":4,"suspRate":0.2,"voiceLead":0.9,"chordPlaning":0,"pedalStr":0.7},"voices":[{"role":"melody","timbre":"Electric Guitar","register":"Mid","patternType":"legato","vol":-1,"brightness":0.5,"attack":0.5,"motion":0.3,"nonHarm":0.1,"tension":0.7},{"role":"bass","timbre":"Timpani","register":"Low","patternType":"static","vol":0,"brightness":0.4,"attack":0.2,"motion":0.2},{"role":"harmony","timbre":"Hollow Winds","register":"Mid","patternType":"sustained","vol":-4,"brightness":0.3,"attack":0.7,"motion":0.1},{"role":"drums","timbre":"Drum Kit","register":"Mid","patternType":"half-time","vol":-5,"kickExtra":0,"hihatDensity":0.2}]}];
 const BUILTIN=[
   {name:'Dungeon Ambient',tag:'Atmos',root:'A',mode:'Natural Minor',chordProg:'Aeolian Loop',voiceLead:.7,chordPlaning:0,suspRate:.1,pedalStr:.3,tempo:72,ts:'4/4',length:16,voices:3,sections:4},
   {name:'Epic Battle',tag:'Action',root:'D',mode:'Natural Minor',chordProg:'Classic Minor',voiceLead:.4,chordPlaning:.1,suspRate:.15,pedalStr:0,tempo:148,ts:'4/4',length:16,voices:4,sections:4},
@@ -326,7 +329,7 @@ const BUILTIN=[
 ];
 
 try{Tone.context.lookAhead=0.15;}catch(e){}
-let trk=null,playing=false,looping=false,tRdy=false,audStrtd=false,syns=[null,null,null,null],filts=[null,null,null,null],mRev=null,dKit=null,raf=null,seedV=0x3A7F2C1B,hist=[],saves=[],edVI=0,lMode='global',vp=VINIT.map(v=>({...v})),edSubs=2;
+let trk=null,playing=false,looping=false,tRdy=false,audStrtd=false,syns=[null,null,null,null],filts=[null,null,null,null],mRev=null,mBus=null,masterDb=0,dKit=null,raf=null,seedV=0x3A7F2C1B,hist=[],saves=[],edVI=0,lMode='global',vp=VINIT.map(v=>({...v})),edSubs=2;
 let prSyn=null,prPlaying=false,prRaf=null;
 let upBuf=null,chipNotes=null,waCtx=null,origSrc=null,chipSyn=null;
 let rSt=null,rTmr=null,roleSt=null;
@@ -420,7 +423,7 @@ function setVol(vi,db,_el){
   const d1=g('v'+vi+'_vol');if(d1)d1.textContent=fmt;
   const d2=g('mxVd'+vi);if(d2)d2.textContent=fmt;
   if(vp[vi].timbre==='Drum Kit'){if(dKit?._vol)try{dKit._vol.volume.value=db;}catch(e){}}
-  else if(syns[vi])try{syns[vi].volume.value=baseVol(vi)+db;}catch(e){}
+  else if(syns[vi])try{syns[vi].volume.value=voiceDb(vi);}catch(e){}
 }
 function toggleMute(vi){if(!trk)return;trk.voices[vi].muted=!trk.voices[vi].muted;vp[vi].solo=false;renderMix();reschedIfPlaying();}
 function toggleSolo(vi){
@@ -446,11 +449,11 @@ function renderMix(){
     <span style="font-size:10px;color:#3E3C54;min-width:78px;letter-spacing:.08em">MASTER</span>
     <div style="flex:1;display:flex;align-items:center;gap:7px">
       <span style="font-size:9px;color:var(--txt4);width:20px;text-align:right">-24</span>
-      <input type="range" min="-24" max="6" value="0" step="0.5" style="flex:1" id="mxMstr"
-        oninput="try{Tone.Destination.volume.value=+this.value;}catch(e){}g('mxMstrD').textContent=fmtDb(+this.value)">
+      <input type="range" min="-24" max="6" value="${masterDb}" step="0.5" style="flex:1" id="mxMstr"
+        oninput="masterDb=+this.value;try{if(mBus)mBus.vol.volume.value=BUS_TRIM_DB+masterDb;}catch(e){}g('mxMstrD').textContent=fmtDb(+this.value)">
       <span style="font-size:9px;color:var(--txt4);width:14px">+6</span>
     </div>
-    <span id="mxMstrD" style="font-size:11px;color:var(--txt2);min-width:50px;text-align:center">0.0 dB</span>
+    <span id="mxMstrD" style="font-size:11px;color:var(--txt2);min-width:50px;text-align:center">${fmtDb(masterDb)}</span>
   </div>`;
   trk.voices.forEach((v,vi)=>{
     const vcol=v.color,vmut=v.muted,vsol=vp[vi].solo,db=vp[vi].vol||0;
@@ -482,33 +485,63 @@ function renderMix(){
 function buildScale(root,mode,baseOct){
   const ri=NOTES.indexOf(root),ivs=MODES[mode]||MODES['Natural Minor'],out=[];
   for(let o=baseOct-2;o<=baseOct+3;o++)for(const iv of ivs){const m=ri+iv+(o+1)*12;if(m>=PR_LO&&m<=PR_HI)out.push(m);}
-  return[...new Set(out)].sort((a,b)=>a-b);
+  const sc=[...new Set(out)].sort((a,b)=>a-b);
+  // Keep scale index === scale degree: start on a tonic. (When the low register got clipped at PR_LO the scale began mid-octave
+  // and every chord was built on the wrong degree - the bass in particular sat on the wrong notes.)
+  const ti=sc.findIndex(m=>((m-ri)%12+12)%12===0);
+  return ti>0?sc.slice(ti):sc;
 }
-function chordMidis(scale,deg,mLen,sus){
-  const d=deg%mLen;const offs=sus===1?[0,3,4]:sus===-1?[0,1,4]:[0,2,4];
+function rootOf(scale,deg,mLen){const d=deg%mLen;for(let i=d;i<scale.length;i+=mLen)return scale[i];return scale[0];}
+function chordMidis(scale,deg,mLen,sus,ext){
+  const d=deg%mLen;const offs=sus===1?[0,3,4]:sus===-1?[0,1,4]:[0,2,4];if(ext)offs.push(6);
   const cd=new Set(offs.map(o=>(d+o)%mLen));return scale.filter((_,i)=>cd.has(i%mLen));
 }
 function nonChordMidis(scale,deg,mLen){
   const d=deg%mLen;const cd=new Set([d,(d+2)%mLen,(d+4)%mLen]);return scale.filter((_,i)=>!cd.has(i%mLen));
 }
 function nearest(tgt,pool){if(!pool.length)return tgt;return pool.reduce((b,m)=>Math.abs(m-tgt)<Math.abs(b-tgt)?m:b,pool[0]);}
+// Stateless seeded hash -> [0,1). New features use this instead of the shared rng stream so they never shift other random draws.
+function hash01(a,b,c){let h=((a|0)^Math.imul((b|0)+1,0x9E3779B1)^Math.imul((c|0)+7,0x85EBCA6B))>>>0;h=Math.imul(h^(h>>>15),0x2C1B3C6D)>>>0;h=Math.imul(h^(h>>>12),0x297A2D39)>>>0;h^=h>>>15;return(h>>>0)/4294967296;}
+// Voice-leading: narrow a chord's spread around the register centre. vl 0 = every octave (old wide stack), 1 = ~1 octave closed voicing.
+function leadWindow(cm,scale,vl){
+  vl=vl==null?0:vl;if(vl<=0.02||cm.length<4)return cm;
+  const W=60-vl*vl*46,c=scale[Math.floor(scale.length/2)];
+  let out=cm.filter(m=>Math.abs(m-c)<=W/2);
+  if(out.length<3)out=[...cm].sort((a,b)=>Math.abs(a-c)-Math.abs(b-c)).slice(0,3).sort((a,b)=>a-b);
+  return out;
+}
+// Swing: delay off-beat 8ths. 1.0 = full triplet shuffle.
+function applySwing(notes,v,spb,subs){
+  const sw=v&&v.swing||0;if(sw<=0.01||subs!==2)return notes;const spS=spb/subs,sh=spS*sw/3;
+  notes.forEach(n=>{const q=n.time/spS,r=Math.round(q);if(Math.abs(q-r)<.03&&r%2===1)n.time+=sh;});
+  return notes;
+}
 function genMotif(rng,tsN,subs){const tot=tsN*subs;const m=[0];for(let i=1;i<tot;i++)if(rng()<.38)m.push(i);if(m.length<2)m.push(subs<tot?subs:1);return m;}
 
 function genMelody(v,gp,scale,mLen,bcs,tot,tsN,subs,spb,motif,rng){
   const spS=spb/subs;const notes=[];const tS=tsN*subs;let prev=scale[Math.floor(scale.length*.55)]||scale[0];
+  const tens=v.tension||0,leap=5+Math.round(tens*6),ms=v.motifStr||0,hh=Math.floor(mLen/2);let phrase=null,phraseDeg=0;
   for(let bar=0;bar<tot;bar++){
-    const bc=bcs[bar];const cm=chordMidis(scale,bc.degree,mLen,bc.sus);const ncm=nonChordMidis(scale,bc.degree,mLen);if(!cm.length)continue;
-    const bT=bar*tsN*spb;
+    const bc=bcs[bar];const ext=hash01(gp.seed,bar,11)<tens*.5;const cm=chordMidis(scale,bc.degree,mLen,bc.sus,ext);const ncm=nonChordMidis(scale,bc.degree,mLen);if(!cm.length)continue;
+    const bT=bar*tsN*spb;const ph=bar%4;
+    if(ph===0){phrase=[];phraseDeg=bc.degree;}
+    else if(phrase&&phrase.length&&hash01(gp.seed,bar,23)<ms*.9){
+      // motif strength: replay the phrase's opening bar as a tonal sequence on this bar's chord
+      const dd=(((bc.degree-phraseDeg+hh)%mLen)+mLen)%mLen-hh;
+      phrase.forEach(pn=>{const idx=pn.sidx+dd;if(idx<0||idx>=scale.length)return;const midi=scale[idx];notes.push({note:m2n(midi),time:bT+pn.off,duration:pn.dur,vel:pn.vel,bar,beat:pn.beat,midi});prev=midi;});
+      continue;
+    }
     for(let step=0;step<tS;step++){
       const beat=Math.floor(step/subs),sub=step%subs,onB=sub===0,isM=motif.includes(step);
       let d=v.patternType==='legato'?(onB?.82:.28+v.motion*.38):v.patternType==='syncopated'?(!onB?.82+v.motion*.14:.22):(isM?.92:onB?.62+v.motion*.28:.3+v.motion*.42);
       d=Math.min(.97,d*(.55+v.motion*.7));if(rng()>d)continue;
       const t=bT+beat*spb+sub*spS;let midi;
       if(rng()<v.nonHarm*.55&&ncm.length){const inR=ncm.filter(m=>m>=prev-5&&m<=prev+7);midi=inR.length?inR[Math.floor(rng()*inR.length)]:ncm[Math.floor(rng()*ncm.length)];}
-      else{const s2=cm.filter(m=>Math.abs(m-prev)<=5);const pool=s2.length?s2:cm;midi=pool[Math.floor(rng()*pool.length)];if(rng()<.12)midi=cm[Math.floor(rng()*cm.length)];}
+      else{const s2=cm.filter(m=>Math.abs(m-prev)<=leap);const pool=s2.length?s2:cm;midi=pool[Math.floor(rng()*pool.length)];if(rng()<.12)midi=cm[Math.floor(rng()*cm.length)];}
       if(v.darkness>.6&&rng()<v.darkness*.2){const lo=cm.filter(m=>m<prev);if(lo.length)midi=lo[lo.length-1];}
       const maxD=v.patternType==='legato'?spb*2:spb;const dur=spS*(.8+Math.floor(rng()*(maxD/spS+.5)));
-      notes.push({note:m2n(midi),time:t,duration:Math.min(dur*.88,maxD),vel:onB?.62+rng()*.28:.42+rng()*.26,bar,beat,midi});prev=midi;
+      const nd=Math.min(dur*.88,maxD),nv=onB?.62+rng()*.28:.42+rng()*.26;notes.push({note:m2n(midi),time:t,duration:nd,vel:nv,bar,beat,midi});prev=midi;
+      if(ph===0&&phrase)phrase.push({sidx:scale.indexOf(midi),off:t-bT,dur:nd,vel:nv,beat});
     }
   }
   return notes;
@@ -516,24 +549,50 @@ function genMelody(v,gp,scale,mLen,bcs,tot,tsN,subs,spb,motif,rng){
 function genBass(v,gp,scale,mLen,bcs,tot,tsN,subs,spb,rng){
   const spS=spb/subs;const notes=[];const pat=v.patternType||'straight';
   for(let bar=0;bar<tot;bar++){
-    const bc=bcs[bar];const cm=chordMidis(scale,bc.degree,mLen,bc.sus);if(!cm.length)continue;
-    const sr=[...cm].sort((a,b)=>a-b);const root=sr[0],third=sr[Math.min(1,sr.length-1)],fifth=sr[Math.min(2,sr.length-1)];const bT=bar*tsN*spb;
+    const bc0=bcs[bar];const ped=hash01(gp.seed,bar>>2,31)<(gp.pedalStrength||0);const bc=ped?{degree:0,sus:0}:bc0;const cm=chordMidis(scale,bc.degree,mLen,bc.sus);if(!cm.length)continue;
+    const root=rootOf(scale,bc.degree,mLen);const up=cm.filter(m=>m>root).sort((a,b)=>a-b);const third=up[0]!=null?up[0]:root,fifth=up[1]!=null?up[1]:third;const bT=bar*tsN*spb;const startLen=notes.length;
     if(pat==='straight'){for(let b=0;b<tsN;b++)for(let s=0;s<subs;s++)notes.push({note:m2n(root),time:bT+b*spb+s*spS,duration:spS*.88,vel:b===0&&s===0?.9:s===0?.74:.56,bar,beat:b,midi:root});}
     else if(pat==='alberti'){const seq=[root,fifth,third,fifth];let si=0;for(let b=0;b<tsN;b++)for(let s=0;s<subs;s++){const midi=seq[si%seq.length];notes.push({note:m2n(midi),time:bT+b*spb+s*spS,duration:spS*.85,vel:si%4===0?.86:.6,bar,beat:b,midi});si++;}}
-    else if(pat==='walking'){const nbc=bcs[(bar+1)%tot];const nm=chordMidis(scale,nbc.degree,mLen,nbc.sus);const nr=[...nm].sort((a,b)=>a-b)[0]||root;notes.push({note:m2n(root),time:bT,duration:spb*.9,vel:.86,bar,beat:0,midi:root});if(tsN>=3)notes.push({note:m2n(fifth),time:bT+2*spb,duration:spb*.9,vel:.66,bar,beat:2,midi:fifth});if(tsN>=4){const diff=nr-root;const app=root+Math.sign(diff)*Math.min(Math.abs(diff),2);const nr2=nearest(app,scale);notes.push({note:m2n(nr2),time:bT+(tsN-1)*spb,duration:spb*.9,vel:.7,bar,beat:tsN-1,midi:nr2});}}
+    else if(pat==='walking'){const nbc=ped?bc:bcs[(bar+1)%tot];const nr=rootOf(scale,nbc.degree,mLen)||root;notes.push({note:m2n(root),time:bT,duration:spb*.9,vel:.86,bar,beat:0,midi:root});if(tsN>=3)notes.push({note:m2n(fifth),time:bT+2*spb,duration:spb*.9,vel:.66,bar,beat:2,midi:fifth});if(tsN>=4){const diff=nr-root;const app=root+Math.sign(diff)*Math.min(Math.abs(diff),2);const nr2=nearest(app,scale);notes.push({note:m2n(nr2),time:bT+(tsN-1)*spb,duration:spb*.9,vel:.7,bar,beat:tsN-1,midi:nr2});}}
     else{notes.push({note:m2n(root),time:bT,duration:spb*.9,vel:.86,bar,beat:0,midi:root});if(tsN>=3&&rng()<.45)notes.push({note:m2n(fifth),time:bT+2*spb,duration:spb*.9,vel:.6,bar,beat:2,midi:fifth});}
+    // tension: the bar's last note leans (one scale step off) toward the next chord's root
+    if(pat!=='walking'&&notes.length>startLen+1&&bar<tot-1&&hash01(gp.seed,bar,41)<(v.tension||0)*.35){
+      const nb=ped?bc:bcs[bar+1];const nr=rootOf(scale,nb.degree,mLen);
+      const ix=scale.indexOf(nearest(nr,scale)),ap=scale[Math.max(0,Math.min(scale.length-1,ix+(hash01(gp.seed,bar,43)<.5?-1:1)))];
+      if(ap!=null){const ln=notes[notes.length-1];ln.midi=ap;ln.note=m2n(ap);}
+    }
   }
   return notes;
 }
 function genHarmony(v,gp,scale,mLen,bcs,tot,tsN,subs,spb,motif,melNotes,rng){
   const notes=[];const spS=spb/subs;const pat=v.patternType||'sustained';const mT=new Set(melNotes.map(n=>Math.round(n.time*100)));
   for(let bar=0;bar<tot;bar++){
-    const bc=bcs[bar];const cm=chordMidis(scale,bc.degree,mLen,bc.sus);if(!cm.length)continue;const bT=bar*tsN*spb;
+    const bc=bcs[bar];const ext=hash01(gp.seed,bar,53)<(v.tension||0)*.6;let cm=chordMidis(scale,bc.degree,mLen,bc.sus,ext);cm=leadWindow(cm,scale,gp.voiceLead);if(!cm.length)continue;const bT=bar*tsN*spb;
     if(pat==='sustained'){if(rng()<.08)continue;cm.forEach((midi,i)=>notes.push({note:m2n(midi),time:bT+i*.004,duration:tsN*spb*.97,vel:.60-i*.04,bar,beat:0,midi}));}
+    else if(pat==='power'){const d=bc.degree%mLen,keep=new Set([scale[d]%12,scale[(d+4)%mLen]%12]);let pc2=cm.filter(m=>keep.has(m%12));if(pc2.length<2)pc2=chordMidis(scale,bc.degree,mLen,0,false).filter(m=>keep.has(m%12)).slice(0,3); // root+5th only: distortion turns 3rds to mud
+      for(let b=0;b<tsN;b+=2){if(rng()<.12)continue;pc2.forEach((midi,i)=>notes.push({note:m2n(midi),time:bT+b*spb+i*.003,duration:spb*1.88,vel:.55-i*.04,bar,beat:b,midi}));}}
     else if(pat==='block'){for(let b=0;b<tsN;b+=2){if(rng()<.12)continue;cm.forEach((midi,i)=>notes.push({note:m2n(midi),time:bT+b*spb+i*.003,duration:spb*1.88,vel:.55-i*.04,bar,beat:b,midi}));}}
     else if(pat==='arpeggiated'){let ai=0;for(let step=0;step<tsN*subs;step++){if(!motif.includes(step)&&rng()>.52)continue;const beat=Math.floor(step/subs),sub=step%subs;const t=bT+beat*spb+sub*spS;if(mT.has(Math.round(t*100))){ai++;continue;}const midi=cm[ai%cm.length];notes.push({note:m2n(midi),time:t,duration:spS*.85,vel:.52,bar,beat,midi});ai++;}}
     else{for(let b=0;b<tsN;b++){const t=bT+b*spb;if(mT.has(Math.round(t*100))||rng()<.22)continue;cm.slice(0,3).forEach((midi,i)=>notes.push({note:m2n(midi),time:t+i*.003,duration:spb*.85,vel:.50-i*.04,bar,beat:b,midi}));}}
   }
+  return notes;
+}
+function fixSamePitchOverlaps(notes){
+  // A note retriggering at the SAME pitch while the previous instance of that pitch is
+  // still sounding makes the synth voice jump back to full attack mid-envelope — an
+  // abrupt amplitude discontinuity that's audible as a click/pop. Cross-pitch overlap
+  // (chords, legato glide) is intentional and left untouched; only same-pitch collisions
+  // within a voice are trimmed.
+  const byPitch={};
+  notes.forEach(n=>{if(n.midi===undefined)return;(byPitch[n.midi]=byPitch[n.midi]||[]).push(n);});
+  Object.values(byPitch).forEach(group=>{
+    group.sort((a,b)=>a.time-b.time);
+    for(let i=0;i<group.length-1;i++){
+      const cur=group[i],next=group[i+1];
+      const maxEnd=next.time-0.015;
+      if(cur.time+cur.duration>maxEnd)cur.duration=Math.max(.03,maxEnd-cur.time);
+    }
+  });
   return notes;
 }
 function genDrums(v,tot,tsN,subs,spb,rng){
@@ -563,7 +622,7 @@ function genTrk(){
   const scC=Math.min(gp.sections,6),bpS=Math.ceil(tot/scC);
   const secs=Array.from({length:scC},(_,i)=>({label:SL[Math.min(i,5)],startBar:i*bpS,endBar:Math.min((i+1)*bpS,tot),color:SC[i%SC.length]}));
   const progDeg=(PROG[gp.chordProg]||PROG['Aeolian Loop']);const mLen=(MODES[gp.mode]||MODES['Natural Minor']).length;
-  const bcs=Array.from({length:tot},(_,bar)=>{const si=Math.floor(bar/bpS);const deg=progDeg[si%progDeg.length];let pl=0;if(rng()<gp.chordPlaning*.22)pl=[-4,-3,3,4][Math.floor(rng()*4)];let sus=0;if(rng()<gp.suspRate*.28)sus=rng()<.5?1:-1;return{degree:deg,sus};});
+  const bcs=Array.from({length:tot},(_,bar)=>{const si=Math.floor(bar/bpS);const deg=progDeg[si%progDeg.length];let pl=0;if(rng()<gp.chordPlaning*.5)pl=[-2,-1,1,2][Math.floor(rng()*4)];let sus=0;if(rng()<gp.suspRate*.28)sus=rng()<.5?1:-1;return{degree:(deg+pl+mLen*3)%mLen,sus};});
   const subs=2;const motif=genMotif(srng(gp.seed^0xABCD),tsN,subs);
   const voices=[];const numV=Math.min(gp.voices,4);let melNotes=[];
   for(let vi=0;vi<numV;vi++){
@@ -572,7 +631,8 @@ function genTrk(){
     else{const bOct=v.register==='Low'?3:v.register==='High'?5:4;const oS=v.role==='bass'?-2:0;const sc=buildScale(gp.root,gp.mode,bOct+oS);
       if(v.role==='bass')notes=genBass(v,gp,sc,mLen,bcs,tot,tsN,subs,spb,vRng);
       else if(v.role==='harmony')notes=genHarmony(v,gp,sc,mLen,bcs,tot,tsN,subs,spb,motif,melNotes,vRng);
-      else{notes=genMelody(v,gp,sc,mLen,bcs,tot,tsN,subs,spb,motif,vRng);if(vi===0)melNotes=notes;}}
+      else{notes=(v.patternType==='hook'&&window.hookMelody)?hookMelody((gp.seed^(vi*13337)^0x600C)>>>0,{params:gp,bcs,tsN,spb,subs,mLen,tot},v,true):genMelody(v,gp,sc,mLen,bcs,tot,tsN,subs,spb,motif,vRng);if(vi===0)melNotes=notes;}}
+    notes=fixSamePitchOverlaps(applySwing(mergeHeldNotes(notes,v,spb),v,spb,subs));
     voices.push({...v,notes,muted:false,manualGrid:null});
   }
   const cd=g('chDisp');const ri2=NOTES.indexOf(gp.root);const ivs2=MODES[gp.mode]||[];
@@ -586,15 +646,80 @@ function regenVoice(vi){
   else{const bOct=v.register==='Low'?3:v.register==='High'?5:4;const oS=v.role==='bass'?-2:0;const sc=buildScale(gp.root,gp.mode,bOct+oS);
     if(v.role==='bass')notes=genBass(v,gp,sc,mLen,trk.bcs,trk.tot,tsN,subs,spb,rng);
     else if(v.role==='harmony')notes=genHarmony(v,gp,sc,mLen,trk.bcs,trk.tot,tsN,subs,spb,trk.motif,trk.voices[0]?.notes||[],rng);
-    else notes=genMelody(v,gp,sc,mLen,trk.bcs,trk.tot,tsN,subs,spb,trk.motif,rng);}
+    else notes=(v.patternType==='hook'&&window.hookMelody)?hookMelody((seedV^(vi*13337)^0x600C)>>>0,{params:gp,bcs:trk.bcs,tsN,spb,subs,mLen,tot:trk.tot},v,true):genMelody(v,gp,sc,mLen,trk.bcs,trk.tot,tsN,subs,spb,trk.motif,rng);}
+  notes=fixSamePitchOverlaps(applySwing(mergeHeldNotes(notes,v,spb),v,spb,subs));
   trk.voices[vi].notes=notes;trk.voices[vi].manualGrid=null;
   renderTL(trk);renderVL(trk);
   if(playing){try{Tone.Transport.stop();Tone.Transport.cancel();}catch(e){}if(raf)cancelAnimationFrame(raf);schedAudio(trk);try{Tone.Transport.start();}catch(e){}animPH();}
 }
 
+// ---- MASTER BUS ---- trim -> limiter -> destination. Shared by live playback AND export,
+// so what you hear is what you render. Without it a 10-note pad chord alone peaked at +10 dBFS.
+const BUS_TRIM_DB=-6,REV_SEND_DB=-11.7;
+function buildMasterBus(masterDb,dbg){
+  const vol=new Tone.Volume(BUS_TRIM_DB+(masterDb||0));
+  const lim=new Tone.Limiter(-1);
+  vol.connect(lim);lim.toDestination();
+  if(dbg&&dbg.noLimiter){vol.disconnect(lim);vol.toDestination();}
+  return{input:vol,vol,lim};
+}
+// Wet-only reverb on a send: dry goes straight to the bus once (it used to reach the output
+// twice - direct AND through the reverb's dry path - a free +5 dB that fed the clipping).
+function buildReverbSend(bus){
+  const rev=new Tone.Reverb({decay:3,wet:1});
+  const send=new Tone.Gain(Tone.dbToGain(REV_SEND_DB));
+  send.connect(rev);rev.connect(bus.input);
+  return{rev,send};
+}
+// Perceived level of a voice grows with how many notes sound at once (~sqrt(N) for
+// uncorrelated tones). Estimate average sounding-note power from the note data + envelope and
+// return a compensating gain, so a 10-note pad chord isn't 10x louder than a single melody note.
+function estimatePolyDb(v){
+  if(!v||!v.notes||!v.notes.length||v.timbre==='Drum Kit')return 0;
+  const key=v.notes.length+'|'+v.timbre+'|'+v.attack;
+  if(v._pdKey===key)return v._pdDb;
+  const tx=TX[v.timbre]||TX['Dark Strings'];
+  const att=tx.membrane?.001:Math.max(.005,tx.a*(.4+v.attack*.9)),dec=tx.d,sus=tx.s;
+  const rel=tx.membrane?tx.r:tx.r*(.5+v.attack*1.8);
+  const dt=.05;let end=0;v.notes.forEach(n=>{end=Math.max(end,n.time+n.duration+rel);});
+  const P=new Float64Array(Math.ceil(end/dt)+2);
+  v.notes.forEach(n=>{
+    const dur=n.duration,vel=n.vel==null?.7:n.vel;
+    const lvlAt=t=>t<att?t/att:t<att+dec?1-(1-sus)*(t-att)/dec:sus;
+    const endLvl=lvlAt(dur);
+    const i0=Math.floor(n.time/dt),i1=Math.min(P.length-1,Math.ceil((n.time+dur+rel)/dt));
+    for(let i=i0;i<=i1;i++){
+      const t=i*dt-n.time;if(t<0)continue;
+      const a=(t<dur?lvlAt(t):endLvl*Math.max(0,1-(t-dur)/rel))*vel;
+      P[i]+=a*a;
+    }
+  });
+  let sum=0,cnt=0;for(let i=0;i<P.length;i++)if(P[i]>.02){sum+=P[i];cnt++;}
+  const pbar=cnt?sum/cnt:1;
+  const db=-10*Math.log10(Math.max(1,pbar/.45));// .45 ~ power of one typical mid-velocity note
+  v._pdKey=key;v._pdDb=Math.max(-18,db);return v._pdDb;
+}
+function voiceDb(vi){return baseVol(vi)+((TX[vp[vi].timbre]||{}).trimDb||0)+(vp[vi].vol||0)+(trk&&trk.voices[vi]?estimatePolyDb(trk.voices[vi]):0);}
+// Held pad chords: the same pitch repeating bar after bar is one sustained note, not N stacked
+// re-attacks (that stacking is what blew past PolySynth's 32 voices and the clip point).
+function mergeHeldNotes(notes,v,spb){
+  if(!(v.role==='harmony'&&(v.patternType||'sustained')==='sustained'))return notes;
+  const tol=spb*.3,by={};
+  notes.forEach(n=>{if(n.midi===undefined)return;(by[n.midi]=by[n.midi]||[]).push(n);});
+  const drop=new Set();
+  Object.values(by).forEach(g=>{
+    g.sort((a,b)=>a.time-b.time);let cur=g[0];
+    for(let i=1;i<g.length;i++){
+      const nx=g[i];
+      if(nx.time<=cur.time+cur.duration+tol){cur.duration=Math.max(cur.duration,nx.time+nx.duration-cur.time);cur.tied=true;drop.add(nx);}
+      else cur=nx;
+    }
+  });
+  return notes.filter(n=>!drop.has(n)).sort((a,b)=>a.time-b.time);
+}
 // ---- AUDIO ---- NoiseSynth only for cymbals/hats — no MetalSynth lag
-function buildDrumKit(initDb){
-  const mvol=new Tone.Volume(initDb||0).toDestination();
+function buildDrumKit(initDb,bus){
+  const mvol=new Tone.Volume(initDb||0);if(bus)mvol.connect(bus.input);else mvol.toDestination();
   const hp8=new Tone.Filter(8000,'highpass').connect(mvol);
   const hp6=new Tone.Filter(5500,'highpass').connect(mvol);
   const kit={
@@ -617,7 +742,7 @@ async function initDrumKit(){
   if(dKit)return;
   const drumVI=vp.findIndex(v=>v.timbre==='Drum Kit');
   const initDb=drumVI>=0?(vp[drumVI].vol||0):0;
-  dKit=buildDrumKit(initDb);
+  dKit=buildDrumKit(initDb,mBus);
 }
 function trigDrumOn(kit,dp,time,vel){
   if(!kit)return;const k=DSK[dp];const s=kit[k];if(!s)return;
@@ -630,36 +755,65 @@ function trigDrumOn(kit,dp,time,vel){
 function trigDrum(dp,time,vel){trigDrumOn(dKit,dp,time,vel);}
 async function initAudio(){
   if(!audStrtd){await Tone.start();audStrtd=true;}
-  if(!mRev){mRev=new Tone.Reverb({decay:3,wet:.32});await mRev.generate();mRev.toDestination();}
+  if(!mBus)mBus=buildMasterBus(masterDb);
+  if(!mRev){mRev=buildReverbSend(mBus);await mRev.rev.generate();}
   await initDrumKit();
   for(let vi=0;vi<4;vi++)await initSyn(vi);
   tRdy=true;g('audN').style.display='none';
 }
-function buildVoiceSynth(v,revNode){
+// Guitars. Acoustic = FM pluck. Electric/Distorted = saw PolySynth -> drive -> cab filters.
+// Returned object quacks like a PolySynth: triggerAttackRelease / releaseAll / volume / set / dispose.
+function makeGuitar(v,tx,dest){
+  const vol=new Tone.Volume(0).connect(dest);const nodes=[vol];let play,stop,setEnv=()=>{};
+  if(tx.guitar==='acoustic'){
+    // FM pluck (bright transient that collapses into a mellow ring). No AudioWorklet, so it works offline and everywhere.
+    const ps=new Tone.PolySynth(Tone.FMSynth,{harmonicity:2,modulationIndex:7,oscillator:{type:'triangle'},modulation:{type:'square'},
+      envelope:{attack:.002,decay:1.3,sustain:0,release:.35},modulationEnvelope:{attack:.002,decay:.22,sustain:0,release:.2}});ps.maxPolyphony=24;
+    const body=new Tone.Filter(2800,'peaking');body.Q.value=1.2;body.gain.value=4;
+    ps.chain(body,vol);nodes.push(ps,body);
+    play=(note,dur,time,vel)=>ps.triggerAttackRelease(note,Math.min(Math.max(dur,.3),2.2),time,vel);stop=now=>ps.releaseAll(now);
+  }else{
+    const dirty=tx.guitar==='distorted';
+    const ps=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'sawtooth'},envelope:{attack:tx.a,decay:tx.d,sustain:tx.s,release:tx.r}});ps.maxPolyphony=24;
+    const pre=new Tone.Filter(dirty?150:60,'highpass'),dist=new Tone.Distortion({distortion:dirty?.85:.3,oversample:'2x'});
+    const hp=new Tone.Filter(dirty?100:80,'highpass'),cab=new Tone.Filter(dirty?3200:4800,'lowpass');
+    ps.chain(pre,dist,hp,cab,vol);nodes.push(ps,pre,dist,hp,cab);
+    play=(note,dur,time,vel)=>ps.triggerAttackRelease(note,dur,time,vel);stop=now=>ps.releaseAll(now);
+    setEnv=e=>{try{ps.set({envelope:e});}catch(_){}};
+  }
+  return{volume:vol.volume,triggerAttackRelease:play,releaseAll:stop,set:o=>{if(o&&o.envelope)setEnv(o.envelope);},dispose(){nodes.forEach(n=>{try{n.dispose();}catch(_){}});}};
+}
+// Warmth: neutral at 0.7. Warmer = more low end, softer top; colder = thinner, airier.
+const warmLow=v=>((v.warmth==null?.7:v.warmth)-.7)*12,warmHigh=v=>(.7-(v.warmth==null?.7:v.warmth))*6;
+function buildVoiceSynth(v,bus,rvSend){
   if(v.timbre==='Drum Kit')return{syn:null,filt:null};
   const tx=TX[v.timbre]||TX['Dark Strings'];const lF=v.attack;
   const ma=tx.a*(.4+lF*.9),mr=tx.r*(.5+lF*1.8);
-  const filt=new Tone.Filter(300+v.brightness*6000,'lowpass').connect(revNode);filt.toDestination();
+  const filt=new Tone.Filter(300+v.brightness*6000,'lowpass');
+  filt.connect(bus.input);filt.connect(rvSend.send);
+  const warm=new Tone.EQ3({low:warmLow(v),mid:0,high:warmHigh(v),lowFrequency:400,highFrequency:2500});warm.connect(filt);filt._warm=warm;
   let syn;
-  if(tx.membrane)syn=new Tone.MembraneSynth({pitchDecay:.05,octaves:5,envelope:{attack:.001,decay:tx.d,sustain:tx.s,release:tx.r}}).connect(filt);
-  else syn=new Tone.PolySynth(Tone.Synth,{oscillator:{type:tx.osc},envelope:{attack:ma,decay:tx.d,sustain:tx.s,release:mr}}).connect(filt);
+  if(tx.guitar)syn=makeGuitar(v,tx,warm);
+  else if(tx.membrane)syn=new Tone.MembraneSynth({pitchDecay:.05,octaves:5,envelope:{attack:.001,decay:tx.d,sustain:tx.s,release:tx.r}}).connect(warm);
+  else{syn=new Tone.PolySynth(Tone.Synth,{oscillator:{type:tx.osc},envelope:{attack:ma,decay:tx.d,sustain:tx.s,release:mr}}).connect(warm);syn.maxPolyphony=48;}
   return{syn,filt};
 }
 async function initSyn(vi){
   if(syns[vi])try{syns[vi].dispose();}catch(e){}
-  if(filts[vi])try{filts[vi].dispose();}catch(e){}
+  if(filts[vi]){try{filts[vi]._warm&&filts[vi]._warm.dispose();}catch(e){}try{filts[vi].dispose();}catch(e){}}
   const v=vp[vi];
-  const{syn,filt}=buildVoiceSynth(v,mRev);
+  const{syn,filt}=buildVoiceSynth(v,mBus,mRev);
   syns[vi]=syn;filts[vi]=filt;
-  if(syns[vi])syns[vi].volume.value=baseVol(vi)+(v.vol||0);
+  if(syns[vi])syns[vi].volume.value=voiceDb(vi);
 }
 function liveTmb(vi){
   if(!tRdy||!syns[vi]||vp[vi].timbre==='Drum Kit')return;
   const v=vp[vi];const tx=TX[v.timbre]||TX['Dark Strings'];const lF=v.attack;
-  try{if(!tx.membrane)syns[vi].set({oscillator:{type:tx.osc},envelope:{attack:tx.a*(.4+lF*.9),decay:tx.d,sustain:tx.s,release:tx.r*(.5+lF*1.8)}});syns[vi].volume.value=baseVol(vi)+(v.vol||0);if(filts[vi])filts[vi].frequency.value=300+v.brightness*6000;}catch(e){}
+  try{if(!tx.membrane)syns[vi].set({oscillator:{type:tx.osc},envelope:{attack:tx.a*(.4+lF*.9),decay:tx.d,sustain:tx.s,release:tx.r*(.5+lF*1.8)}});syns[vi].volume.value=voiceDb(vi);if(filts[vi]){filts[vi].frequency.value=300+v.brightness*6000;if(filts[vi]._warm){filts[vi]._warm.low.value=warmLow(v);filts[vi]._warm.high.value=warmHigh(v);}}}catch(e){}
 }
 function schedAudio(t){
   if(!tRdy)return;try{Tone.Transport.cancel();}catch(e){}
+  for(let vi=0;vi<4;vi++)if(syns[vi]){try{syns[vi].volume.value=voiceDb(vi);}catch(e){}}// polyphony gain depends on the fresh notes
   Tone.Transport.bpm.value=t.bpm;Tone.Transport.loop=looping;if(looping)Tone.Transport.loopEnd=t.dur;
   const hasSolo=t.voices.some((_,i)=>vp[i].solo);
   t.voices.forEach((v,vi)=>{
@@ -721,8 +875,8 @@ function showVP(vi){
   const txOpts=Object.keys(TX).map(t=>`<option${v.timbre===t?' selected':''}>${t}</option>`).join('');
   const regOpts=['Low','Mid','High'].map(r=>`<option${v.register===r?' selected':''}>${r}</option>`).join('');
   const roleOpts=Object.entries(RNAMES).map(([r,n])=>`<option value="${r}"${v.role===r?' selected':''}>${n}</option>`).join('');
-  const pats={melody:['legato','motivic','syncopated'],bass:['straight','alberti','walking','static'],harmony:['sustained','block','arpeggiated','fillgaps'],drums:['standard','half-time','latin']};
-  const pLbls={legato:'Legato',motivic:'Motivic',syncopated:'Syncopated',straight:'Straight 8ths',alberti:'Alberti Bass',walking:'Walking',static:'Static Root',sustained:'Sustained',block:'Block Chords',arpeggiated:'Arpeggio',fillgaps:'Fill Gaps',standard:'Standard','half-time':'Half-Time',latin:'Latin'};
+  const pats={melody:['legato','motivic','syncopated','hook'],bass:['straight','alberti','walking','static'],harmony:['sustained','block','arpeggiated','fillgaps','power'],drums:['standard','half-time','latin']};
+  const pLbls={hook:'Hook',power:'Power Chords',legato:'Legato',motivic:'Motivic',syncopated:'Syncopated',straight:'Straight 8ths',alberti:'Alberti Bass',walking:'Walking',static:'Static Root',sustained:'Sustained',block:'Block Chords',arpeggiated:'Arpeggio',fillgaps:'Fill Gaps',standard:'Standard','half-time':'Half-Time',latin:'Latin'};
   const patList=pats[v.role]||pats.melody;
   const patBtns=patList.map(p=>`<button class="rbtn${v.patternType===p?' on':''}" data-pat="${p}" onclick="setPat(${vi},'${p}')">${pLbls[p]||p}</button>`).join('');
 
@@ -759,7 +913,8 @@ function showVP(vi){
     `}
     <div class="sh" style="color:#534AB7">Rhythm Pattern <span style="color:#3C3489;font-size:7px">— rebuilds</span></div>
     <div id="patC${vi}" style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:7px">${patBtns}</div>
-    <div style="margin-bottom:3px"><div class="pl"><span>Motif Strength</span><span class="pv" id="v${vi}_ms">${f2(v.motifStr)}</span></div><input type="range" min="0" max="1" step=".01" value="${v.motifStr}" onmousedown="this._p=this.value" oninput="g('v${vi}_ms').textContent=f2(+this.value)" onchange="slR(${vi},'motifStr',this,'Motif Strength','v${vi}_ms')"><div class="ph"><span>Free</span><span>Strict</span></div></div>
+    ${v.role==='melody'?`<div style="margin-bottom:3px"><div class="pl"><span>Motif Strength</span><span class="pv" id="v${vi}_ms">${f2(v.motifStr)}</span></div><input type="range" min="0" max="1" step=".01" value="${v.motifStr}" onmousedown="this._p=this.value" oninput="g('v${vi}_ms').textContent=f2(+this.value)" onchange="slR(${vi},'motifStr',this,'Motif Strength','v${vi}_ms')"><div class="ph"><span>Free</span><span>Strict</span></div></div>`:''}
+    <div style="margin-bottom:3px"><div class="pl"><span>Swing</span><span class="pv" id="v${vi}_sw">${f2(v.swing||0)}</span></div><input type="range" min="0" max="1" step=".01" value="${v.swing||0}" onmousedown="this._p=this.value" oninput="g('v${vi}_sw').textContent=f2(+this.value)" onchange="slR(${vi},'swing',this,'Swing','v${vi}_sw')"><div class="ph"><span>Straight</span><span>Triplet shuffle</span></div></div>
     <button class="eb" onclick="openEd(${vi})" style="margin-top:5px">✎ Edit in Piano Roll</button>`;
   g('lglo').style.display='none';g('lvoi').style.display='';if(trk)renderVLbls(trk);
 }
@@ -814,7 +969,7 @@ async function prPlay(){
   const vi=edVI;const v=vp[vi];const mg=trk?.voices[vi]?.manualGrid||{};const isDrum=v.timbre==='Drum Kit';
   const nl=Object.entries(mg).filter(([k,v])=>v).map(([k])=>{const[row,col]=k.split(':');return{row,col:+col};});if(!nl.length){prStop();return;}
   const spS=trk.spb/edSubs;
-  if(!isDrum){const tx=TX[v.timbre]||TX['Dark Strings'];const lF=v.attack;prSyn=new Tone.PolySynth(Tone.Synth,{oscillator:{type:tx.osc},envelope:{attack:tx.a*(.4+lF*.9),decay:tx.d,sustain:tx.s,release:tx.r*(.5+lF*1.8)}}).toDestination();prSyn.volume.value=-4+(v.brightness-.5)*5;}
+  if(!isDrum){const tx=TX[v.timbre]||TX['Dark Strings'];const lF=v.attack;prSyn=new Tone.PolySynth(Tone.Synth,{oscillator:{type:tx.osc||'triangle'},envelope:{attack:tx.a*(.4+lF*.9),decay:tx.d,sustain:tx.s,release:tx.r*(.5+lF*1.8)}}).toDestination();prSyn.volume.value=-4+(v.brightness-.5)*5;}
   try{Tone.Transport.cancel();Tone.Transport.bpm.value=trk.bpm;}catch(e){}
   nl.forEach(({row,col})=>{const t=col*spS;Tone.Transport.schedule(time=>{if(isDrum)trigDrum(parseInt(row),time,.72);else if(prSyn)try{prSyn.triggerAttackRelease(row,spS*.85,time,.72);}catch(e){};},t);});
   const endT=(Math.max(...nl.map(({col})=>col+1))*spS)+.5;Tone.Transport.schedule(()=>prStop(),endT);
@@ -857,12 +1012,75 @@ function renderPresets(){
   BUILTIN.forEach((p,i)=>{h+=`<div style="background:#13102A;border:1px solid rgba(127,119,221,.12);border-radius:8px;padding:10px;display:flex;flex-direction:column"><div style="font-size:11px;font-weight:500;color:var(--txt);margin-bottom:3px">${p.name}</div><div style="font-size:9px;color:#3C3489;margin-bottom:7px">${p.root} ${p.mode} · ${p.tempo}bpm</div><button style="background:var(--acc);border:none;border-radius:4px;padding:5px 0;color:#fff;font-size:11px;cursor:pointer;font-family:var(--fmono);width:100%;margin-top:auto" onclick="applyP(BUILTIN[${i}]);showV('main');genAndRender()">Apply &amp; Generate</button></div>`;});
   h+=`</div><div class="sh">Saved</div>`;
   if(!saves.length)h+=`<div style="font-size:11px;color:var(--txt4);padding:8px 0">No saved presets yet.</div>`;
-  else{h+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px">`;saves.forEach((p,i)=>{h+=`<div style="background:#13102A;border:1px solid rgba(127,119,221,.12);border-radius:8px;padding:10px;display:flex;flex-direction:column"><div style="font-size:11px;font-weight:500;color:var(--txt);margin-bottom:3px">${p.name}</div><div style="font-size:9px;color:#3C3489;margin-bottom:7px">${p.root||'?'} ${p.mode||''} · ${p.tempo||'?'}bpm</div><div style="display:flex;gap:5px;margin-top:auto"><button style="background:var(--acc);border:none;border-radius:4px;padding:4px 0;color:#fff;font-size:11px;cursor:pointer;font-family:var(--fmono);flex:1" onclick="applyP(saves[${i}]);showV('main');genAndRender()">Apply</button><button style="background:transparent;border:1px solid rgba(200,80,80,.3);border-radius:4px;padding:3px 7px;color:rgba(200,100,100,.7);font-size:10px;cursor:pointer;font-family:var(--fmono)" onclick="delSave(${i})">✕</button></div></div>`;});h+=`</div>`;}
-  g('pGrid').innerHTML=h;
+  else{h+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px">`;saves.forEach((p,i)=>{h+=`<div style="background:#13102A;border:1px solid rgba(127,119,221,.12);border-radius:8px;padding:10px;display:flex;flex-direction:column"><div style="font-size:11px;font-weight:500;color:var(--txt);margin-bottom:3px">${p.name}</div><div style="font-size:9px;color:#3C3489;margin-bottom:7px">${p.root||'?'} ${p.mode||''} · ${p.tempo||'?'}bpm</div><div style="display:flex;gap:5px;margin-top:auto"><button style="background:var(--acc);border:none;border-radius:4px;padding:4px 0;color:#fff;font-size:11px;cursor:pointer;font-family:var(--fmono);flex:1" onclick="applyP(saves[${i}]);if(saves[${i}].vstate){saves[${i}].vstate.forEach((v,k)=>{vp[k]={...VINIT[k],...v};});}if(saves[${i}].seed){seedV=saves[${i}].seed>>>0;g('sdv').textContent='0x'+seedV.toString(16).toUpperCase().padStart(8,'0');}showV('main');genAndRender()">Apply</button><button style="background:transparent;border:1px solid rgba(200,80,80,.3);border-radius:4px;padding:3px 7px;color:rgba(200,100,100,.7);font-size:10px;cursor:pointer;font-family:var(--fmono)" onclick="delSave(${i})">✕</button></div></div>`;});h+=`</div>`;}
+  g('pGrid').innerHTML=h;styleImportRender();
 }
-function applyP(p){const s2=(id,v)=>{const e=g(id);if(e&&v!=null)e.value=v;};s2('prn',p.root);s2('pmd',p.mode);s2('pchp',p.chordProg);s2('pts',p.ts||'4/4');s2('pln',p.length||16);[['pvl','vvl',p.voiceLead,f2],['pcp','vcp',p.chordPlaning,f2],['psr','vsr',p.suspRate,f2],['pps2','vps',p.pedalStr,f2],['ptp','vtp',p.tempo,v=>v+' BPM'],['pvc','vvc',p.voices,v=>v],['psc','vsc',p.sections,v=>v]].forEach(([rid,vid,val,fmt])=>{if(val==null)return;s2(rid,val);sv(vid,val,fmt);});}
-async function doSave(){const name=g('sName').value.trim();if(!name)return;saves.push({...getGP(),name});await store.set('mcg-presets',saves);g('sName').value='';const m=g('savedMsg');m.style.display='inline';setTimeout(()=>m.style.display='none',2000);renderPresets();}
+function applyP(p){const s2=(id,v)=>{const e=g(id);if(e&&v!=null)e.value=v;};s2('prn',p.root);s2('pmd',p.mode);s2('pchp',p.chordProg);s2('pts',p.ts||'4/4');s2('pln',p.length||16);[['pvl','vvl',p.voiceLead,f2],['pcp','vcp',p.chordPlaning,f2],['psr','vsr',p.suspRate,f2],['pps2','vps',p.pedalStr!=null?p.pedalStr:p.pedalStrength,f2],['ptp','vtp',p.tempo,v=>v+' BPM'],['pvc','vvc',p.voices,v=>v],['psc','vsc',p.sections,v=>v]].forEach(([rid,vid,val,fmt])=>{if(val==null)return;s2(rid,val);sv(vid,val,fmt);});}
+async function doSave(){const name=g('sName').value.trim();if(!name)return;saves.push({...getGP(),name,vstate:JSON.parse(JSON.stringify(vp.map(v=>({...v,solo:false}))))});await store.set('mcg-presets',saves);g('sName').value='';const m=g('savedMsg');m.style.display='inline';setTimeout(()=>m.style.display='none',2000);renderPresets();}
 async function delSave(i){saves.splice(i,1);await store.set('mcg-presets',saves);renderPresets();}
+
+// ---- STYLES (importable "band style" presets: global + per-voice + seed) ----
+const STYLE_FORMAT='generaite-music-style';
+const ST_ENUM={root:['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],mode:['Natural Minor','Major','Dorian','Phrygian','Lydian','Mixolydian','Harmonic Minor','Blues','Pentatonic Minor'],chordProg:['Aeolian Loop','Classic Minor','Dark Descending','Plagal','Phrygian Cadence','Circle of 5ths','Deceptive','Dorian Vamp'],ts:['4/4','3/4','6/8','5/4'],length:[4,8,16,24],register:['Low','Mid','High']};
+const ST_PATS={melody:['legato','motivic','syncopated','hook'],bass:['straight','alberti','walking','static'],harmony:['sustained','block','arpeggiated','fillgaps','power'],drums:['standard','half-time','latin']};
+const ST_VKNOBS=['brightness','warmth','attack','darkness','tension','motion','nonHarm','motifStr','swing','kickExtra','hihatDensity'];
+function validateStyle(raw){
+  const W=[];let s=raw;
+  if(typeof s==='string'){try{s=JSON.parse(s.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,''));}catch(e){return{ok:false,error:'Not valid JSON: '+e.message,warnings:W};}}
+  if(!s||typeof s!=='object')return{ok:false,error:'Expected a JSON object.',warnings:W};
+  if(s.format&&s.format!==STYLE_FORMAT)return{ok:false,error:'Unknown format "'+s.format+'" (expected '+STYLE_FORMAT+').',warnings:W};
+  const G=s.global||s;const out={name:String(s.name||'Imported style').slice(0,60),tag:String(s.tag||'Style').slice(0,16),notes:String(s.notes||''),global:{},voices:[]};
+  const pickEnum=(k,v,list,loose)=>{if(v==null)return;const hit=list.find(x=>String(x).toLowerCase()===String(v).toLowerCase());if(hit==null){W.push(k+': "'+v+'" is not valid, ignored (allowed: '+list.join(', ')+')');return;}out.global[k]=hit;};
+  pickEnum('root',G.root,ST_ENUM.root);pickEnum('mode',G.mode,ST_ENUM.mode);pickEnum('chordProg',G.chordProg,ST_ENUM.chordProg);pickEnum('ts',G.ts,ST_ENUM.ts);
+  if(G.length!=null){const L=+G.length;if(ST_ENUM.length.includes(L))out.global.length=L;else W.push('length: '+G.length+' is not one of 4/8/16/24 bars, ignored');}
+  const num=(k,v,lo,hi,int)=>{if(v==null)return;let n=+v;if(!isFinite(n)){W.push(k+': not a number, ignored');return;}const c=Math.min(hi,Math.max(lo,int?Math.round(n):n));if(c!==n)W.push(k+': '+n+' clamped to '+c);out.global[k]=c;};
+  num('tempo',G.tempo,40,220,true);num('voices',G.voices,1,4,true);num('sections',G.sections,2,6,true);num('suspRate',G.suspRate,0,1);num('voiceLead',G.voiceLead,0,1);num('chordPlaning',G.chordPlaning,0,1);num('pedalStr',G.pedalStr!=null?G.pedalStr:G.pedalStrength,0,1);
+  if(s.seed!=null){const sd=typeof s.seed==='string'?parseInt(s.seed,16):+s.seed;if(isFinite(sd)&&sd>0)out.seed=(sd>>>0)||1;else W.push('seed: not usable, a random seed will be kept');}
+  const vs=Array.isArray(s.voices)?s.voices:[];if(vs.length>4)W.push('voices: only the first 4 are used');
+  vs.slice(0,4).forEach((v,i)=>{
+    if(!v||typeof v!=='object'){W.push('voice '+(i+1)+': not an object, skipped');return;}
+    const o={};const role=String(v.role||'').toLowerCase();
+    if(!ST_PATS[role]){W.push('voice '+(i+1)+': role "'+v.role+'" must be melody, bass, harmony or drums; skipped');return;}
+    o.role=role;
+    if(role==='drums')o.timbre='Drum Kit';
+    else{const t=Object.keys(TX).find(k=>k.toLowerCase()===String(v.timbre||'').toLowerCase());if(t)o.timbre=t;else{W.push('voice '+(i+1)+' ('+role+'): timbre "'+v.timbre+'" is unknown, using '+RDEFTX[role]);o.timbre=RDEFTX[role];}}
+    if(v.register!=null){const r=ST_ENUM.register.find(x=>x.toLowerCase()===String(v.register).toLowerCase());if(r)o.register=r;else W.push('voice '+(i+1)+': register "'+v.register+'" ignored');}
+    if(v.patternType!=null){if(ST_PATS[role].includes(v.patternType))o.patternType=v.patternType;else W.push('voice '+(i+1)+' ('+role+'): pattern "'+v.patternType+'" not valid for this role (allowed: '+ST_PATS[role].join(', ')+')');}
+    ST_VKNOBS.forEach(k=>{if(v[k]==null)return;if((k==='kickExtra'||k==='hihatDensity')&&role!=='drums'){W.push('voice '+(i+1)+': '+k+' only applies to drums, ignored');return;}const n=+v[k];if(!isFinite(n)){W.push('voice '+(i+1)+'.'+k+': not a number, ignored');return;}o[k]=Math.min(1,Math.max(0,n));});
+    if(v.vol!=null){const n=+v.vol;if(isFinite(n))o.vol=Math.min(6,Math.max(-24,n));else W.push('voice '+(i+1)+'.vol: not a number, ignored');}
+    out.voices.push(o);
+  });
+  if(!out.voices.length&&!Object.keys(out.global).length)return{ok:false,error:'Nothing usable found in that JSON.',warnings:W};
+  if(out.voices.length&&out.global.voices==null)out.global.voices=out.voices.length;
+  if(out.voices.length&&out.global.voices<out.voices.length){out.global.voices=out.voices.length;}
+  return{ok:true,style:out,warnings:W};
+}
+function applyStyle(st){
+  applyP(st.global||{});
+  (st.voices||[]).forEach((o,i)=>{const base=JSON.parse(JSON.stringify(VINIT[i]));Object.assign(base,{role:o.role,timbre:o.timbre,name:RNAMES[o.role]||base.name,color:RCOLORS[o.role]||base.color});
+    // fresh role defaults for knobs the style does not name
+    const D=VINIT.find(x=>x.role===o.role);if(D)['brightness','warmth','attack','darkness','tension','motion','nonHarm','motifStr','swing','register','patternType'].forEach(k=>{base[k]=D[k];});
+    if(o.role==='drums'){base.kickExtra=VINIT[3].kickExtra;base.hihatDensity=VINIT[3].hihatDensity;}
+    Object.assign(base,o);base.vol=o.vol!=null?o.vol:0;base.solo=false;vp[i]=base;});
+  if(st.seed!=null){seedV=st.seed>>>0;g('sdv').textContent='0x'+seedV.toString(16).toUpperCase().padStart(8,'0');}
+  tRdy=false;
+}
+function currentStyleJSON(name){
+  const gp=getGP();const n=gp.voices;const o={format:STYLE_FORMAT,version:1,name:name||'My style',tag:'Custom',notes:'',seed:'0x'+seedV.toString(16).toUpperCase().padStart(8,'0'),
+    global:{root:gp.root,mode:gp.mode,chordProg:gp.chordProg,tempo:gp.tempo,ts:gp.ts,length:gp.length,voices:n,sections:gp.sections,suspRate:+gp.suspRate.toFixed(2)},voices:[]};
+  vp.slice(0,n).forEach(v=>{const x={role:v.role,timbre:v.timbre,register:v.register,patternType:v.patternType};ST_VKNOBS.forEach(k=>{if(v[k]!=null&&!(k==='kickExtra'&&v.role!=='drums')&&!(k==='hihatDensity'&&v.role!=='drums'))x[k]=+(+v[k]).toFixed(2);});x.vol=+(+v.vol||0).toFixed(1);o.voices.push(x);});
+  return JSON.stringify(o,null,2);
+}
+function styleCardHTML(i){const s=STYLE_LIB[i];return `<div style="background:#13102A;border:1px solid rgba(127,119,221,.12);border-radius:8px;padding:10px;display:flex;flex-direction:column"><div style="font-size:11px;font-weight:500;color:var(--txt);margin-bottom:3px">${s.name}</div><div style="font-size:9px;color:#3C3489;margin-bottom:5px">${s.global.root} ${s.global.mode} · ${s.global.tempo}bpm</div><div style="font-size:9px;color:var(--txt3);margin-bottom:7px;line-height:1.4">${(s.notes||'').slice(0,110)}</div><button style="background:var(--acc);border:none;border-radius:4px;padding:5px 0;color:#fff;font-size:11px;cursor:pointer;font-family:var(--fmono);width:100%;margin-top:auto" onclick="loadStyleLib(${i})">Apply &amp; Generate</button></div>`;}
+function loadStyleLib(i){const r=validateStyle(STYLE_LIB[i]);if(!r.ok)return;applyStyle(r.style);showV('main');genAndRender();}
+function styleImportRender(){
+  const el=g('styleBox');if(!el)return;
+  el.innerHTML=`<div class="sh">Band styles</div><div style="font-size:10px;color:var(--txt3);margin:-4px 0 9px;line-height:1.5">Style-level recipes only (tempo, mode, timbres, patterns) &mdash; never copies of real songs. Paste JSON from Claude below to load your own.</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px;margin-bottom:12px">${STYLE_LIB.map((_,i)=>styleCardHTML(i)).join('')}</div>
+  <div class="sh">Import / export style JSON</div><textarea id="styleTxt" spellcheck="false" placeholder='Paste a "generaite-music-style" JSON here...' style="width:100%;box-sizing:border-box;min-height:110px;background:var(--bg3);border:1px solid rgba(127,119,221,.25);border-radius:6px;padding:8px;color:var(--txt);font-size:11px;font-family:var(--fmono);resize:vertical"></textarea>
+  <div style="display:flex;gap:7px;margin:8px 0;flex-wrap:wrap"><button id="styleApply" style="background:var(--acc);border:none;border-radius:4px;padding:6px 12px;color:#fff;font-size:11px;cursor:pointer;font-family:var(--fmono)">Apply &amp; Generate</button><button id="styleCopy" style="background:#534AB7;border:none;border-radius:4px;padding:6px 12px;color:var(--txt2);font-size:11px;cursor:pointer;font-family:var(--fmono)">Show current as JSON</button></div><div id="styleMsg" style="font-size:10px;line-height:1.5;color:var(--txt3)"></div>`;
+  g('styleApply').onclick=()=>{const r=validateStyle(g('styleTxt').value);const m=g('styleMsg');if(!r.ok){m.style.color='#e08080';m.textContent=r.error;return;}applyStyle(r.style);m.style.color='var(--acc2)';m.innerHTML='Loaded "'+r.style.name.replace(/</g,'&lt;')+'".'+(r.warnings.length?'<br><span style="color:#EF9F27">'+r.warnings.map(w=>'&bull; '+w.replace(/</g,'&lt;')).join('<br>')+'</span>':'');showV('main');genAndRender();};
+  g('styleCopy').onclick=()=>{const t=currentStyleJSON(g('sName').value.trim()||'My style');g('styleTxt').value=t;try{navigator.clipboard&&navigator.clipboard.writeText(t);}catch(e){}g('styleMsg').style.color='var(--acc2)';g('styleMsg').textContent='Current settings written above (and copied if your browser allows).';};
+}
 
 // ---- CONVERT ----
 const dz=g('dz');dz.onclick=()=>g('fInput').click();dz.ondragover=e=>{e.preventDefault();dz.style.borderColor='var(--acc)';};dz.ondragleave=()=>dz.style.borderColor='rgba(78,205,196,.18)';dz.ondrop=e=>{e.preventDefault();dz.style.borderColor='rgba(78,205,196,.18)';if(e.dataTransfer.files[0])handleUpl(e.dataTransfer.files[0]);};g('fInput').onchange=e=>{if(e.target.files[0])handleUpl(e.target.files[0]);};
@@ -900,34 +1118,53 @@ g('pgbar').onclick=function(e){
   const ph=g('playhead');if(ph)ph.style.transform=`translateX(${(pos*PPS).toFixed(1)}px)`;
 };
 // ---- EXPORT ----
-async function renderTrackOffline(t,voiceFilter,ignoreMixer){
-  const tail=2.2; // let reverb/release tails finish instead of clipping the render
+async function renderTrackOffline(t,voiceFilter,ignoreMixer,dbg,opts){
+  // reverb ring-out + the longest note release, so tails finish instead of being chopped
+  let tail=2.5;t.voices.forEach((v,vi)=>{if(v.timbre==='Drum Kit')return;const tx=TX[v.timbre]||{r:.5};tail=Math.max(tail,Math.min(8,(tx.r||.5)*(.5+(v.attack||0)*1.8)+1));});
+  if(opts&&opts.tailMin)tail=Math.max(tail,opts.tailMin);
   const totalDur=t.dur+tail;
-  return await Tone.Offline(async()=>{
-    const rev=new Tone.Reverb({decay:3,wet:.32});await rev.generate();rev.toDestination();
+  // IMPORTANT: inside Tone.Offline the global Tone.Transport still points at the LIVE
+  // context. Events must go on the OFFLINE transport handed to the callback, or the
+  // render comes out silent (and the live transport gets started as a side effect).
+  return await Tone.Offline(async({transport})=>{
+    const bus=buildMasterBus(masterDb,dbg);
+    const rv=buildReverbSend(bus);await rv.rev.generate();
     const drumVI=vp.findIndex(v=>v.timbre==='Drum Kit');
-    const kit=buildDrumKit(drumVI>=0?(vp[drumVI].vol||0):0);
+    const kit=buildDrumKit(drumVI>=0?(vp[drumVI].vol||0):0,bus);
     const lsyns=[null,null,null,null];
     for(let vi=0;vi<4;vi++){
       const v=vp[vi];if(v.timbre==='Drum Kit')continue;
-      const{syn}=buildVoiceSynth(v,rev);
-      syn.volume.value=baseVol(vi)+(v.vol||0);
+      const{syn}=buildVoiceSynth(v,bus,rv);
+      syn.volume.value=voiceDb(vi);
       lsyns[vi]=syn;
     }
-    Tone.Transport.bpm.value=t.bpm;
+    transport.bpm.value=t.bpm;
     const hasSolo=t.voices.some((_,i)=>vp[i].solo);
     t.voices.forEach((v,vi)=>{
       if(!voiceFilter(vi))return;
       if(!ignoreMixer){if(v.muted)return;if(hasSolo&&!vp[vi].solo)return;}
       v.notes.forEach(n=>{
-        Tone.Transport.schedule(time=>{
+        transport.schedule(time=>{
           if(n.drumPart!==undefined)trigDrumOn(kit,n.drumPart,time,n.vel);
           else if(lsyns[vi])try{if(TX[v.timbre]?.membrane)lsyns[vi].triggerAttackRelease(n.note,'8n',time,n.vel);else lsyns[vi].triggerAttackRelease(n.note,n.duration,time,n.vel);}catch(e){}
         },n.time);
       });
     });
-    Tone.Transport.start();
+    transport.start(0);
   },totalDur);
+}
+// Seamless loop: everything that rings past the end (reverb, releases, held notes) is added back onto the start,
+// exactly like the music would sound on its 2nd lap. The limiter's 6 ms lookahead delay is shifted out so beat 1 lands on sample 0.
+function foldLoop(buffer,loopSec){
+  const ab=buffer.get?buffer.get():buffer;const sr=ab.sampleRate,N=Math.round(loopSec*sr),L=Math.round(.006*sr);
+  const chans=[];let pk=0;
+  for(let c=0;c<ab.numberOfChannels;c++){
+    const x=ab.getChannelData(c),y=new Float32Array(N);
+    for(let i=0;i<N;i++){let sum=0;for(let k=L+i;k<x.length;k+=N)sum+=x[k];y[i]=sum;if(Math.abs(sum)>pk)pk=Math.abs(sum);}
+    chans.push(y);
+  }
+  if(pk>.891){const k=.891/pk;chans.forEach(y=>{for(let i=0;i<y.length;i++)y[i]*=k;});}
+  return{numberOfChannels:chans.length,length:N,sampleRate:sr,getChannelData:c=>chans[c]};
 }
 function bufferToWav(buffer){
   const ab=buffer.get?buffer.get():buffer;
@@ -945,10 +1182,27 @@ function bufferToWav(buffer){
   for(let i=0;i<len;i++)for(let c=0;c<numCh;c++){let s=Math.max(-1,Math.min(1,chans[c][i]));s=s<0?s*0x8000:s*0x7FFF;view.setInt16(off,s,true);off+=2;}
   return new Blob([out],{type:'audio/wav'});
 }
+let _lastBlobUrl=null;
 function dlBlob(blob,name){
-  const url=URL.createObjectURL(blob);const a=document.createElement('a');
-  a.href=url;a.download=name;document.body.appendChild(a);a.click();
-  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},250);
+  if(_lastBlobUrl){try{URL.revokeObjectURL(_lastBlobUrl);}catch(e){}}
+  const url=_lastBlobUrl=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{try{document.body.removeChild(a);}catch(e){}},250);
+  // Phones often block a download that fires long after the tap (the render takes a while),
+  // so also leave a real link the user can tap - a tap is always allowed to download.
+  const note=g('expNote');
+  if(note){
+    note.textContent='';const l=document.createElement('a');l.href=url;l.download=name;l.textContent=name;
+    l.style.cssText='color:var(--acc2);word-break:break-all';
+    note.append('\u2713 ready: ',l,' ('+(blob.size/1048576).toFixed(1)+' MB). Tap the name if your browser blocked the download.');
+  }
+}
+// readable, traceable file names: key-mode-tempo-seed (reproducible from the name alone)
+function exportBase(){
+  const p=trk&&trk.params?trk.params:{};
+  const slug=x=>String(x==null?'':x).toLowerCase().replace(/#/g,'s').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const seed=((p.seed>>>0)||0).toString(16).toUpperCase().padStart(8,'0');
+  return `${slug(p.root)}-${slug(p.mode)}-${trk?trk.bpm:''}bpm-seed${seed}`;
 }
 const DRUM_MIDI={kick:36,snare:38,hhc:42,hho:46,crash:49,ride:51,tomhi:50,tomlo:45,ftom:41};
 function noteNameToMidi(note){
@@ -962,9 +1216,9 @@ function writeVarLen(value){
   while(value>0){bytes.unshift((value&0x7F)|0x80);value>>=7;}
   return bytes;
 }
-function midiTrackBytes(events,channel){
+function midiTrackBytes(events,channel,prefix){
   events.sort((a,b)=>a.tick-b.tick||(a.type==='off'?-1:1));
-  let bytes=[],lastTick=0;
+  let bytes=prefix?[...prefix]:[],lastTick=0;
   events.forEach(e=>{
     bytes.push(...writeVarLen(e.tick-lastTick));lastTick=e.tick;
     if(e.type==='on')bytes.push(0x90|channel,e.note,Math.max(1,Math.round(e.vel*127)));
@@ -978,10 +1232,18 @@ function midiChunk(id,bytes){
   const len=bytes.length;
   return [...head,(len>>24)&0xFF,(len>>16)&0xFF,(len>>8)&0xFF,len&0xFF,...bytes];
 }
+const GM_PROG={'Acoustic Guitar':25,'Electric Guitar':27,'Distorted Guitar':30,'Dark Strings':48,'Warm Brass':61,'Ethereal Pad':89,'Bell Choir':14,'Plucked':45,'Synth Lead':81,'Hollow Winds':75,'Choir':52,'Xylophone':13,'Vibraphone':11,'Timpani':47};
+function midiTextMeta(type,str){const b=[...unescape(encodeURIComponent(str))].map(c=>c.charCodeAt(0));return[...writeVarLen(0),0xFF,type,...writeVarLen(b.length),...b];}
 function buildMidiFile(t){
   const ppq=480;
   const usPerBeat=Math.round(60000000/t.bpm);
-  const tempoTrack=[...writeVarLen(0),0xFF,0x51,0x03,(usPerBeat>>16)&0xFF,(usPerBeat>>8)&0xFF,usPerBeat&0xFF,...writeVarLen(0),0xFF,0x2F,0x00];
+  const tsParts=String((t.params&&t.params.ts)||'4/4').split('/');
+  const tsNum=parseInt(tsParts[0],10)||4,tsDen=parseInt(tsParts[1],10)||4;
+  const tempoTrack=[
+    ...midiTextMeta(0x03,'Tempo / Meta'),
+    ...writeVarLen(0),0xFF,0x58,0x04,tsNum,Math.round(Math.log2(tsDen)),24,8,
+    ...writeVarLen(0),0xFF,0x51,0x03,(usPerBeat>>16)&0xFF,(usPerBeat>>8)&0xFF,usPerBeat&0xFF,
+    ...writeVarLen(Math.round((t.dur/60)*t.bpm*ppq)),0xFF,0x2F,0x00]; // end marker on the exact loop boundary
   const tracks=[midiChunk('MTrk',tempoTrack)];
   let melCh=0;
   t.voices.forEach((v)=>{
@@ -996,46 +1258,64 @@ function buildMidiFile(t){
       events.push({tick:startTick,type:'on',note:midi,vel:n.vel});
       events.push({tick:endTick,type:'off',note:midi,vel:0});
     });
-    const ch=isDrum?9:(melCh++%9); // channel 9 (MIDI ch10) reserved for GM drums
-    tracks.push(midiChunk('MTrk',midiTrackBytes(events,ch)));
+    let ch=isDrum?9:(melCh++%9); // channel 9 (MIDI ch10) reserved for GM drums
+    const prefix=[...midiTextMeta(0x03,(v.name||v.role||'Voice')+' - '+v.timbre)];
+    if(!isDrum)prefix.push(...writeVarLen(0),0xC0|ch,GM_PROG[v.timbre]!=null?GM_PROG[v.timbre]:0);
+    tracks.push(midiChunk('MTrk',midiTrackBytes(events,ch,prefix)));
   });
   const header=midiChunk('MThd',[0,1,(tracks.length>>8)&0xFF,tracks.length&0xFF,(ppq>>8)&0xFF,ppq&0xFF]);
   return new Blob([new Uint8Array([...header,...tracks.flat()])],{type:'audio/midi'});
 }
+let exporting=false;
 function setExportBusy(btn,busy,label){
-  if(busy){btn._orig=btn._orig||btn.textContent;btn.disabled=true;btn.style.opacity='.55';btn.textContent=label;}
-  else{btn.disabled=false;btn.style.opacity='';btn.textContent=btn._orig;}
+  const all=['e1','e2','e3'].map(g);
+  if(busy){
+    exporting=true;btn._orig=btn._orig||btn.textContent;
+    all.forEach(b=>{b.disabled=true;b.style.opacity='.55';});
+    const t0=Date.now();btn.textContent=label;
+    btn._tm=setInterval(()=>{btn.textContent=label+' '+Math.round((Date.now()-t0)/1000)+'s';},1000);
+  }else{
+    clearInterval(btn._tm);exporting=false;
+    all.forEach(b=>{b.disabled=false;b.style.opacity='';});
+    btn.textContent=btn._orig;
+  }
 }
+// Tone.Offline swaps Tone's global context while it renders, so two renders must never overlap.
 g('e1').onclick=async function(){
-  if(!trk)return;const btn=this;setExportBusy(btn,true,'⏳ Rendering…');
-  try{const buf=await renderTrackOffline(trk,()=>true,false);dlBlob(bufferToWav(buf),`track-${Date.now()}.wav`);}
+  if(!trk||exporting)return;const btn=this;setExportBusy(btn,true,'\u23F3 Rendering\u2026');
+  try{const lp=g('loopChk').checked;let buf=await renderTrackOffline(trk,()=>true,false,null,lp?{tailMin:5}:null);if(lp)buf=foldLoop(buf,trk.dur);dlBlob(bufferToWav(buf),`${exportBase()}${lp?'-loop':''}.wav`);}
   catch(e){console.error(e);alert('Export failed: '+e.message);}
   setExportBusy(btn,false);
 };
 g('e2').onclick=async function(){
-  if(!trk)return;const btn=this;setExportBusy(btn,true,'⏳ Rendering stems…');
+  if(!trk||exporting)return;const btn=this;setExportBusy(btn,true,'\u23F3 Rendering stems\u2026');
   try{
-    if(typeof JSZip==='undefined')throw new Error('JSZip failed to load — check your connection');
-    const zip=new JSZip();let any=false;
-    for(let vi=0;vi<4;vi++){
+    if(typeof JSZip==='undefined')throw new Error('JSZip failed to load - check your connection');
+    const zip=new JSZip();let any=false;const lp=g('loopChk').checked;const base=exportBase()+(lp?'-loop':'');
+    const slug=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    for(let vi=0;vi<trk.voices.length;vi++){ // trk.voices has 1-4 entries, NOT always 4
       if(!trk.voices[vi].notes.length)continue;any=true;
-      const label=vp[vi].timbre==='Drum Kit'?'drums':`${vp[vi].role||'voice'}${vi+1}`;
-      const buf=await renderTrackOffline(trk,i=>i===vi,true);
-      zip.file(`${vi+1}-${label}.wav`,bufferToWav(buf));
+      const v=trk.voices[vi];
+      let buf=await renderTrackOffline(trk,i=>i===vi,true,null,lp?{tailMin:5}:null);if(lp)buf=foldLoop(buf,trk.dur);
+      zip.file(`${String(vi+1).padStart(2,'0')}-${slug(v.name||v.role)}-${slug(v.timbre)}.wav`,bufferToWav(buf));
     }
-    if(!any)throw new Error('No notes to export yet — generate a track first');
-    dlBlob(await zip.generateAsync({type:'blob'}),`stems-${Date.now()}.zip`);
+    if(!any)throw new Error('No notes to export yet - generate a track first');
+    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3}});
+    dlBlob(blob,`${base}-stems.zip`);
   }catch(e){console.error(e);alert('Export failed: '+e.message);}
   setExportBusy(btn,false);
 };
 g('e3').onclick=function(){
-  if(!trk)return;const btn=this;setExportBusy(btn,true,'⏳ Writing…');
-  try{dlBlob(buildMidiFile(trk),`track-${Date.now()}.mid`);}
+  if(!trk||exporting)return;const btn=this;
+  try{dlBlob(buildMidiFile(trk),`${exportBase()}.mid`);}
   catch(e){console.error(e);alert('Export failed: '+e.message);}
-  setExportBusy(btn,false);
 };
 
 (async()=>{const sp=await store.get('mcg-presets');if(sp)saves=sp;genAndRender();})();
 </script>
+<!-- natmel.js (Claude, 2026-12): phrase-planned melodies + per-bar chord progressions. Console: setProg([0,3,6,0]); natBest(24, seedV) -->
+<script src="natmel.js"></script>
+<!-- hook.js (Claude, 2026-12): motif-first melody, the "Hook" melody pattern. Won 5/6 blind pairs vs natmel. -->
+<script src="hook.js"></script>
 </body>
 </html>
