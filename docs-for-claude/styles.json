@@ -1,0 +1,998 @@
+[
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Doom Crawl",
+  "tag": "Doom",
+  "notes": "Sabbath-style: slow, heavy blues-minor drag; distorted guitar riff + power-chord block, bass pedal on the tonic, half-time drums.",
+  "global": {
+   "root": "E",
+   "mode": "Blues",
+   "chordProg": "Aeolian Loop",
+   "tempo": 62,
+   "ts": "4/4",
+   "length": 16,
+   "voices": 4,
+   "sections": 4,
+   "suspRate": 0.05,
+   "voiceLead": 1,
+   "pedalStr": 0.5
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Distorted Guitar",
+    "register": "Mid",
+    "patternType": "syncopated",
+    "vol": -2,
+    "brightness": 0.4,
+    "attack": 0.3,
+    "motion": 0.35,
+    "nonHarm": 0.1,
+    "darkness": 0.8
+   },
+   {
+    "role": "bass",
+    "timbre": "Dark Strings",
+    "register": "Low",
+    "patternType": "straight",
+    "vol": 1,
+    "brightness": 0.45,
+    "attack": 0.2,
+    "motion": 0.3,
+    "darkness": 0.8
+   },
+   {
+    "role": "harmony",
+    "timbre": "Distorted Guitar",
+    "register": "Mid",
+    "patternType": "block",
+    "vol": -4,
+    "brightness": 0.4,
+    "attack": 0.4,
+    "motion": 0.15,
+    "darkness": 0.85
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "register": "Mid",
+    "patternType": "half-time",
+    "vol": -1,
+    "kickExtra": 0.1,
+    "hihatDensity": 0.3
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Thrash Gallop",
+  "tag": "Thrash",
+  "notes": "Fast Phrygian thrash: chugging distorted power chords over a tonic bass pedal, tense chromatic leads, busy drums.",
+  "global": {
+   "root": "E",
+   "mode": "Phrygian",
+   "chordProg": "Phrygian Cadence",
+   "tempo": 184,
+   "ts": "4/4",
+   "length": 16,
+   "voices": 4,
+   "sections": 5,
+   "suspRate": 0.05,
+   "voiceLead": 1,
+   "pedalStr": 0.6
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Distorted Guitar",
+    "register": "High",
+    "patternType": "syncopated",
+    "vol": -2,
+    "brightness": 0.8,
+    "attack": 0.1,
+    "motion": 0.85,
+    "nonHarm": 0.25,
+    "tension": 0.8,
+    "darkness": 0.6
+   },
+   {
+    "role": "bass",
+    "timbre": "Dark Strings",
+    "register": "Low",
+    "patternType": "straight",
+    "vol": 0,
+    "brightness": 0.7,
+    "attack": 0.05,
+    "motion": 0.8,
+    "tension": 0.6
+   },
+   {
+    "role": "harmony",
+    "timbre": "Distorted Guitar",
+    "register": "Mid",
+    "patternType": "block",
+    "vol": -5,
+    "brightness": 0.7,
+    "attack": 0.1,
+    "motion": 0.5,
+    "tension": 0.6
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "register": "Mid",
+    "patternType": "standard",
+    "vol": -1,
+    "kickExtra": 0.6,
+    "hihatDensity": 1
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "French House Filter",
+  "tag": "House",
+  "notes": "Daft-Punk-era disco-house feel: four-on-floor-ish, bright looped chords, bouncy bass, repeating hook.",
+  "global": {
+   "root": "B",
+   "mode": "Dorian",
+   "chordProg": "Dorian Vamp",
+   "tempo": 123,
+   "ts": "4/4",
+   "length": 16,
+   "voices": 4,
+   "sections": 4,
+   "suspRate": 0.1
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Synth Lead",
+    "register": "Mid",
+    "patternType": "motivic",
+    "vol": -2,
+    "brightness": 0.8,
+    "attack": 0.1,
+    "motion": 0.6,
+    "nonHarm": 0.05,
+    "motifStr": 0.95,
+    "swing": 0.15
+   },
+   {
+    "role": "bass",
+    "timbre": "Plucked",
+    "register": "Low",
+    "patternType": "walking",
+    "vol": 0,
+    "brightness": 0.6,
+    "attack": 0.05,
+    "motion": 0.7
+   },
+   {
+    "role": "harmony",
+    "timbre": "Vibraphone",
+    "register": "Mid",
+    "patternType": "arpeggiated",
+    "vol": -3,
+    "brightness": 0.7,
+    "attack": 0.1,
+    "motion": 0.6
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "register": "Mid",
+    "patternType": "standard",
+    "vol": 0,
+    "kickExtra": 0.05,
+    "hihatDensity": 1,
+    "swing": 0.15
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Space Rock Drift",
+  "tag": "Psych",
+  "notes": "Pink-Floyd-ish: slow, spacious Dorian/Mixolydian washes, long pads, sparse lyrical melody, soft half-time pulse.",
+  "global": {
+   "root": "D",
+   "mode": "Dorian",
+   "chordProg": "Dorian Vamp",
+   "tempo": 68,
+   "ts": "4/4",
+   "length": 24,
+   "voices": 4,
+   "sections": 4,
+   "suspRate": 0.3,
+   "voiceLead": 0.9,
+   "pedalStr": 0.6
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Electric Guitar",
+    "register": "Mid",
+    "patternType": "legato",
+    "vol": -3,
+    "brightness": 0.35,
+    "attack": 0.6,
+    "motion": 0.3,
+    "nonHarm": 0.08,
+    "darkness": 0.5
+   },
+   {
+    "role": "bass",
+    "timbre": "Dark Strings",
+    "register": "Low",
+    "patternType": "static",
+    "vol": -1,
+    "brightness": 0.25,
+    "attack": 0.5,
+    "motion": 0.2
+   },
+   {
+    "role": "harmony",
+    "timbre": "Ethereal Pad",
+    "register": "Mid",
+    "patternType": "sustained",
+    "vol": -3,
+    "brightness": 0.3,
+    "attack": 0.9,
+    "motion": 0.1,
+    "warmth": 0.9
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "register": "Mid",
+    "patternType": "half-time",
+    "vol": -4,
+    "kickExtra": 0,
+    "hihatDensity": 0.4
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Motorik Machine",
+  "tag": "Synth",
+  "notes": "Kraftwerk-style: mechanical, clean, metronomic; minor, steady 4/4, cold bell/mallet arpeggios.",
+  "global": {
+   "root": "A",
+   "mode": "Natural Minor",
+   "chordProg": "Circle of 5ths",
+   "tempo": 112,
+   "ts": "4/4",
+   "length": 16,
+   "voices": 4,
+   "sections": 4,
+   "suspRate": 0,
+   "voiceLead": 0.9
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Vibraphone",
+    "register": "High",
+    "patternType": "motivic",
+    "vol": -2,
+    "brightness": 0.7,
+    "attack": 0.05,
+    "motion": 0.5,
+    "nonHarm": 0,
+    "motifStr": 1.0,
+    "tension": 0
+   },
+   {
+    "role": "bass",
+    "timbre": "Plucked",
+    "register": "Low",
+    "patternType": "straight",
+    "vol": 0,
+    "brightness": 0.5,
+    "attack": 0.05,
+    "motion": 0.5,
+    "nonHarm": 0
+   },
+   {
+    "role": "harmony",
+    "timbre": "Bell Choir",
+    "register": "Mid",
+    "patternType": "arpeggiated",
+    "vol": -4,
+    "brightness": 0.6,
+    "attack": 0.05,
+    "motion": 0.5
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "register": "Mid",
+    "patternType": "standard",
+    "vol": -2,
+    "kickExtra": 0,
+    "hihatDensity": 0.7
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Post-Rock Swell",
+  "tag": "Post-rock",
+  "notes": "Mogwai-style slow build: repeating clean-guitar arpeggios, pad-like swells, tonic pedal, quiet-to-loud sections.",
+  "global": {
+   "root": "F#",
+   "mode": "Natural Minor",
+   "chordProg": "Dark Descending",
+   "tempo": 84,
+   "ts": "4/4",
+   "length": 24,
+   "voices": 4,
+   "sections": 6,
+   "suspRate": 0.2,
+   "voiceLead": 0.8,
+   "pedalStr": 0.5
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Electric Guitar",
+    "register": "High",
+    "patternType": "legato",
+    "vol": -3,
+    "brightness": 0.5,
+    "attack": 0.3,
+    "motion": 0.3,
+    "nonHarm": 0.05,
+    "motifStr": 0.9
+   },
+   {
+    "role": "bass",
+    "timbre": "Dark Strings",
+    "register": "Low",
+    "patternType": "static",
+    "vol": -1,
+    "brightness": 0.35,
+    "attack": 0.4,
+    "motion": 0.2
+   },
+   {
+    "role": "harmony",
+    "timbre": "Electric Guitar",
+    "register": "Mid",
+    "patternType": "arpeggiated",
+    "vol": -4,
+    "brightness": 0.4,
+    "attack": 0.6,
+    "motion": 0.4
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "register": "Mid",
+    "patternType": "half-time",
+    "vol": -2,
+    "kickExtra": 0.15,
+    "hihatDensity": 0.5
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "NWOBHM Gallop",
+  "tag": "Metal",
+  "notes": "Iron-Maiden-style gallop: bright clean-crunch lead guitar over distorted power chords, walking bass, driving drums.",
+  "global": {
+   "root": "B",
+   "mode": "Natural Minor",
+   "chordProg": "Classic Minor",
+   "tempo": 140,
+   "ts": "4/4",
+   "length": 16,
+   "voices": 4,
+   "sections": 5,
+   "suspRate": 0.05,
+   "voiceLead": 1,
+   "pedalStr": 0.2
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Electric Guitar",
+    "register": "High",
+    "patternType": "motivic",
+    "vol": -2,
+    "brightness": 0.75,
+    "attack": 0.15,
+    "motion": 0.75,
+    "nonHarm": 0.1,
+    "motifStr": 0.9,
+    "tension": 0.6
+   },
+   {
+    "role": "bass",
+    "timbre": "Dark Strings",
+    "register": "Low",
+    "patternType": "walking",
+    "vol": 0,
+    "brightness": 0.6,
+    "attack": 0.1,
+    "motion": 0.8
+   },
+   {
+    "role": "harmony",
+    "timbre": "Distorted Guitar",
+    "register": "Mid",
+    "patternType": "block",
+    "vol": -5,
+    "brightness": 0.6,
+    "attack": 0.15,
+    "motion": 0.45
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "register": "Mid",
+    "patternType": "standard",
+    "vol": -1,
+    "kickExtra": 0.45,
+    "hihatDensity": 0.9
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Chiptune Boss",
+  "tag": "Chip",
+  "notes": "8-bit boss-fight: fast minor/Harmonic Minor, buzzy lead, hard-staccato arps, relentless pulse.",
+  "global": {
+   "root": "D",
+   "mode": "Harmonic Minor",
+   "chordProg": "Phrygian Cadence",
+   "tempo": 168,
+   "ts": "4/4",
+   "length": 16,
+   "voices": 4,
+   "sections": 5,
+   "suspRate": 0
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Synth Lead",
+    "register": "High",
+    "patternType": "syncopated",
+    "vol": -2,
+    "brightness": 0.9,
+    "attack": 0.02,
+    "motion": 0.9,
+    "nonHarm": 0.05,
+    "motifStr": 0.8
+   },
+   {
+    "role": "bass",
+    "timbre": "Plucked",
+    "register": "Low",
+    "patternType": "walking",
+    "vol": 0,
+    "brightness": 0.6,
+    "attack": 0.02,
+    "motion": 0.8
+   },
+   {
+    "role": "harmony",
+    "timbre": "Xylophone",
+    "register": "Mid",
+    "patternType": "arpeggiated",
+    "vol": -5,
+    "brightness": 0.8,
+    "attack": 0.02,
+    "motion": 0.8
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "register": "Mid",
+    "patternType": "standard",
+    "vol": -2,
+    "kickExtra": 0.3,
+    "hihatDensity": 1
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Dark Ambient Cave",
+  "tag": "Ambient",
+  "notes": "No-beat dread: low drones, slow swells, distant bells, no drums. Great for dungeons and menus.",
+  "global": {
+   "root": "C",
+   "mode": "Phrygian",
+   "chordProg": "Dark Descending",
+   "tempo": 48,
+   "ts": "4/4",
+   "length": 24,
+   "voices": 3,
+   "sections": 4,
+   "suspRate": 0.35,
+   "pedalStr": 0.8,
+   "voiceLead": 0.9
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Bell Choir",
+    "register": "High",
+    "patternType": "legato",
+    "vol": -4,
+    "brightness": 0.3,
+    "attack": 0.5,
+    "motion": 0.1,
+    "nonHarm": 0.15,
+    "darkness": 0.9,
+    "tension": 0.7
+   },
+   {
+    "role": "bass",
+    "timbre": "Dark Strings",
+    "register": "Low",
+    "patternType": "static",
+    "vol": -1,
+    "brightness": 0.15,
+    "attack": 0.8,
+    "motion": 0.05,
+    "darkness": 0.95
+   },
+   {
+    "role": "harmony",
+    "timbre": "Hollow Winds",
+    "register": "Mid",
+    "patternType": "sustained",
+    "vol": -3,
+    "brightness": 0.2,
+    "attack": 0.9,
+    "motion": 0.05,
+    "darkness": 0.9
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Folk Campfire",
+  "tag": "Folk",
+  "notes": "Acoustic-guitar singer-songwriter feel: strummed major chords, plagal/major warmth, light shaker-ish drums, gentle swing.",
+  "global": {
+   "root": "G",
+   "mode": "Major",
+   "chordProg": "Plagal",
+   "tempo": 96,
+   "ts": "4/4",
+   "length": 16,
+   "voices": 4,
+   "sections": 4,
+   "suspRate": 0.15,
+   "voiceLead": 0.9,
+   "chordPlaning": 0,
+   "pedalStr": 0
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Acoustic Guitar",
+    "register": "Mid",
+    "patternType": "motivic",
+    "vol": -1,
+    "brightness": 0.5,
+    "attack": 0.4,
+    "motion": 0.5,
+    "nonHarm": 0.05,
+    "motifStr": 0.8,
+    "warmth": 0.8,
+    "swing": 0.2
+   },
+   {
+    "role": "bass",
+    "timbre": "Acoustic Guitar",
+    "register": "Low",
+    "patternType": "walking",
+    "vol": 0,
+    "brightness": 0.35,
+    "attack": 0.4,
+    "motion": 0.4,
+    "warmth": 0.9
+   },
+   {
+    "role": "harmony",
+    "timbre": "Acoustic Guitar",
+    "register": "Mid",
+    "patternType": "arpeggiated",
+    "vol": -3,
+    "brightness": 0.5,
+    "attack": 0.4,
+    "motion": 0.5,
+    "warmth": 0.8,
+    "swing": 0.2
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "register": "Mid",
+    "patternType": "half-time",
+    "vol": -6,
+    "kickExtra": 0,
+    "hihatDensity": 0.5,
+    "swing": 0.2
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Blues Shuffle",
+  "tag": "Blues",
+  "notes": "Roadhouse blues: swung shuffle, blues scale, walking bass, clean electric lead with chordal comping.",
+  "global": {
+   "root": "A",
+   "mode": "Blues",
+   "chordProg": "Classic Minor",
+   "tempo": 108,
+   "ts": "4/4",
+   "length": 16,
+   "voices": 4,
+   "sections": 4,
+   "suspRate": 0.05,
+   "voiceLead": 0.9,
+   "chordPlaning": 0,
+   "pedalStr": 0
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Electric Guitar",
+    "register": "Mid",
+    "patternType": "syncopated",
+    "vol": -1,
+    "brightness": 0.6,
+    "attack": 0.2,
+    "motion": 0.55,
+    "nonHarm": 0.15,
+    "tension": 0.5,
+    "swing": 0.9
+   },
+   {
+    "role": "bass",
+    "timbre": "Plucked",
+    "register": "Low",
+    "patternType": "walking",
+    "vol": 0,
+    "brightness": 0.4,
+    "attack": 0.2,
+    "motion": 0.5,
+    "swing": 0.9
+   },
+   {
+    "role": "harmony",
+    "timbre": "Electric Guitar",
+    "register": "Mid",
+    "patternType": "fillgaps",
+    "vol": -5,
+    "brightness": 0.45,
+    "attack": 0.2,
+    "motion": 0.4,
+    "swing": 0.9
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "register": "Mid",
+    "patternType": "standard",
+    "vol": -2,
+    "kickExtra": 0.05,
+    "hihatDensity": 0.6,
+    "swing": 0.9
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Western Duel",
+  "tag": "Cinematic",
+  "notes": "Spaghetti-western tension: Phrygian dread, sparse twangy guitar, timpani pulse, long pedal tones.",
+  "global": {
+   "root": "E",
+   "mode": "Phrygian",
+   "chordProg": "Phrygian Cadence",
+   "tempo": 78,
+   "ts": "4/4",
+   "length": 16,
+   "voices": 4,
+   "sections": 4,
+   "suspRate": 0.2,
+   "voiceLead": 0.9,
+   "chordPlaning": 0,
+   "pedalStr": 0.7
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Electric Guitar",
+    "register": "Mid",
+    "patternType": "legato",
+    "vol": -1,
+    "brightness": 0.5,
+    "attack": 0.5,
+    "motion": 0.3,
+    "nonHarm": 0.1,
+    "tension": 0.7
+   },
+   {
+    "role": "bass",
+    "timbre": "Timpani",
+    "register": "Low",
+    "patternType": "static",
+    "vol": 0,
+    "brightness": 0.4,
+    "attack": 0.2,
+    "motion": 0.2
+   },
+   {
+    "role": "harmony",
+    "timbre": "Hollow Winds",
+    "register": "Mid",
+    "patternType": "sustained",
+    "vol": -4,
+    "brightness": 0.3,
+    "attack": 0.7,
+    "motion": 0.1
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "register": "Mid",
+    "patternType": "half-time",
+    "vol": -5,
+    "kickExtra": 0,
+    "hihatDensity": 0.2
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Robot Assembly Line",
+  "tag": "Robot",
+  "notes": "Factory-floor chip-pop: glide-y servo lead, crunchy 3-bit bass, clangy FM-bell arps, tight drums.",
+  "seed": "0x0B07A55E",
+  "global": {
+   "root": "C",
+   "mode": "Natural Minor",
+   "chordProg": "Circle of 5ths",
+   "tempo": 116,
+   "ts": "4/4",
+   "length": 16,
+   "voices": 4,
+   "sections": 4,
+   "suspRate": 0,
+   "voiceLead": 0.8
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Servo Lead",
+    "register": "Mid",
+    "patternType": "hook",
+    "brightness": 0.85,
+    "attack": 0.1,
+    "motion": 0.6
+   },
+   {
+    "role": "bass",
+    "timbre": "Bitcrush Bass",
+    "register": "Low",
+    "patternType": "straight",
+    "brightness": 0.8,
+    "attack": 0.3,
+    "motion": 0.6
+   },
+   {
+    "role": "harmony",
+    "timbre": "Robo Bell",
+    "register": "High",
+    "patternType": "arpeggiated",
+    "brightness": 0.7,
+    "attack": 0.3,
+    "motion": 0.7
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "patternType": "standard",
+    "kickExtra": 0.2,
+    "hihatDensity": 0.9
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Robot Core Chamber",
+  "tag": "Robot",
+  "notes": "Slow Phrygian machine hymn: inharmonic bell hook over a vocoder-choir pad and crushed alberti bass.",
+  "seed": "0xC0DE0B07",
+  "global": {
+   "root": "D",
+   "mode": "Phrygian",
+   "chordProg": "Phrygian Cadence",
+   "tempo": 92,
+   "ts": "4/4",
+   "length": 16,
+   "voices": 4,
+   "sections": 4,
+   "suspRate": 0.1,
+   "voiceLead": 0.8
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Robo Bell",
+    "register": "High",
+    "patternType": "hook",
+    "brightness": 0.75,
+    "attack": 0.3,
+    "motion": 0.6
+   },
+   {
+    "role": "bass",
+    "timbre": "Bitcrush Bass",
+    "register": "Low",
+    "patternType": "alberti",
+    "brightness": 0.7,
+    "attack": 0.3,
+    "motion": 0.6
+   },
+   {
+    "role": "harmony",
+    "timbre": "Vocoder Pad",
+    "register": "Mid",
+    "patternType": "sustained",
+    "brightness": 0.6,
+    "attack": 0.5,
+    "motion": 0.6
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "patternType": "half-time",
+    "kickExtra": 0.15,
+    "hihatDensity": 0.6
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Aquarium Kelp Garden",
+  "tag": "Aquarium",
+  "notes": "Drumless and floaty: soft-mallet marimba hook, glass pad, rising bubble arps over a tidal sub.",
+  "seed": "0xA0A0F15E",
+  "global": {
+   "root": "F",
+   "mode": "Major",
+   "chordProg": "Plagal",
+   "tempo": 84,
+   "ts": "4/4",
+   "length": 16,
+   "voices": 4,
+   "sections": 4,
+   "suspRate": 0.15,
+   "voiceLead": 0.8
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Soft Marimba",
+    "register": "Mid",
+    "patternType": "hook",
+    "brightness": 0.7,
+    "attack": 0.3,
+    "motion": 0.6
+   },
+   {
+    "role": "bass",
+    "timbre": "Deep Current",
+    "register": "Low",
+    "patternType": "static",
+    "brightness": 0.5,
+    "attack": 0.3,
+    "motion": 0.6
+   },
+   {
+    "role": "harmony",
+    "timbre": "Glass Pad",
+    "register": "Mid",
+    "patternType": "sustained",
+    "brightness": 0.7,
+    "attack": 0.6,
+    "motion": 0.6
+   },
+   {
+    "role": "harmony",
+    "timbre": "Bubble Pluck",
+    "register": "High",
+    "patternType": "arpeggiated",
+    "brightness": 0.7,
+    "attack": 0.3,
+    "motion": 0.4
+   }
+  ]
+ },
+ {
+  "format": "generaite-music-style",
+  "version": 1,
+  "name": "Aquarium Reef Current",
+  "tag": "Aquarium",
+  "notes": "Lydian shimmer: glass lead, marimba arps, legato walking sub, whisper-soft half-time kit.",
+  "seed": "0x5EAF1005",
+  "global": {
+   "root": "A",
+   "mode": "Lydian",
+   "chordProg": "Plagal",
+   "tempo": 96,
+   "ts": "4/4",
+   "length": 16,
+   "voices": 4,
+   "sections": 4,
+   "suspRate": 0.2,
+   "voiceLead": 0.8
+  },
+  "voices": [
+   {
+    "role": "melody",
+    "timbre": "Glass Pad",
+    "register": "Mid",
+    "patternType": "hook",
+    "brightness": 0.8,
+    "attack": 0.15,
+    "motion": 0.6
+   },
+   {
+    "role": "bass",
+    "timbre": "Deep Current",
+    "register": "Low",
+    "patternType": "walking",
+    "brightness": 0.55,
+    "attack": 0.3,
+    "motion": 0.6
+   },
+   {
+    "role": "harmony",
+    "timbre": "Soft Marimba",
+    "register": "Mid",
+    "patternType": "arpeggiated",
+    "brightness": 0.7,
+    "attack": 0.3,
+    "motion": 0.6
+   },
+   {
+    "role": "drums",
+    "timbre": "Drum Kit",
+    "patternType": "half-time",
+    "kickExtra": 0,
+    "hihatDensity": 0.35,
+    "vol": -4
+   }
+  ]
+ }
+]
