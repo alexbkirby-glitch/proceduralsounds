@@ -146,8 +146,8 @@ select,input[type=text]{min-height:44px;padding:10px 9px}
           <div style="margin-bottom:4px"><div class="pl"><span>Tempo</span><span class="pv" id="vtp">72 BPM</span></div><input type="range" id="ptp" min="40" max="220" value="72" step="1" oninput="sv('vtp',+this.value,v=>v+' BPM')"></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
             <div><div class="pl">Time Sig</div><select id="pts"><option>4/4</option><option>3/4</option><option>6/8</option><option>5/4</option></select></div>
-            <div><div class="pl">Length</div><select id="pln"><option value="4">4 bars</option><option value="8">8 bars</option><option value="16" selected>16 bars</option><option value="24">24 bars</option></select></div>
           </div>
+          <div style="margin-bottom:4px"><div class="pl"><span>Length</span><span class="pv" id="vln">16 bars</span></div><input type="hidden" id="pln" value="16"><input type="range" id="pdur" min="2" max="600" value="40" step="0.1" oninput="setDur(+this.value)"><div class="ph"><span>Short</span><span>10 min</span></div></div>
           <div style="margin-bottom:4px"><div class="pl"><span>Voices</span><span class="pv" id="vvc">3</span></div><input type="range" id="pvc" min="1" max="4" value="3" step="1" oninput="sv('vvc',+this.value)"></div>
           <div style="margin-bottom:9px"><div class="pl"><span>Sections</span><span class="pv" id="vsc">4</span></div><input type="range" id="psc" min="2" max="6" value="4" step="1" oninput="sv('vsc',+this.value)"></div>
           <button id="lpb" class="mut" style="font-size:10px;padding:3px 9px">⟳ Loop: off</button>
@@ -294,6 +294,7 @@ select,input[type=text]{min-height:44px;padding:10px 9px}
 <script src="https://unpkg.com/tone@14.7.77/build/Tone.js" integrity="sha384-OIQZlttB2MRaZyoi526rVHiNUGYEq4MAMxDbTkwghmmqxs556T5g5LY926GH7NYM" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous"></script>
 <script src="timbres.js"></script>
+<script src="form.js"></script>
 <script>
 const g=id=>document.getElementById(id);
 const f2=v=>parseFloat(v).toFixed(2);
@@ -617,12 +618,17 @@ function genDrums(v,tot,tsN,subs,spb,rng){
   return notes;
 }
 
+// Length: the slider is in seconds, the song is in whole bars (loops stay seamless). Bars stay fixed when tempo/time sig change.
+function durFmt(sec){const m=Math.floor(sec/60),s=Math.round(sec-m*60);return m+':'+String(s).padStart(2,'0');}
+function syncDur(){const bs=GA_FORM.barSeconds(+g('ptp').value,g('pts').value);let bars=+g('pln').value||16;if(bars*bs>600.5){bars=Math.max(4,Math.floor(600/bs));g('pln').value=bars;}const sec=bars*bs;/* a slower tempo can't push the song past the 10-min slider */const sl=g('pdur');if(sl)sl.value=Math.min(600,sec);const vl=g('vln');if(vl)vl.textContent=durFmt(sec)+' \u00b7 '+bars+' bars';}
+function setDur(sec){g('pln').value=GA_FORM.barsForSeconds(sec,+g('ptp').value,g('pts').value);syncDur();}
 function getGP(){return{root:g('prn').value,mode:g('pmd').value,chordProg:g('pchp').value,voiceLead:+g('pvl').value,chordPlaning:+g('pcp').value,suspRate:+g('psr').value,pedalStrength:+g('pps2').value,tempo:+g('ptp').value,ts:g('pts').value,length:+g('pln').value,voices:+g('pvc').value,sections:+g('psc').value,seed:seedV};}
 
 function genTrk(){
   const gp=getGP();const rng=srng(gp.seed);const bpm=gp.tempo,spb=60/bpm,tsN=parseInt(gp.ts.split('/')[0]),tot=gp.length,spB=spb*tsN;
-  const scC=Math.min(gp.sections,6),bpS=Math.ceil(tot/scC);
-  const secs=Array.from({length:scC},(_,i)=>({label:SL[Math.min(i,5)],startBar:i*bpS,endBar:Math.min((i+1)*bpS,tot),color:SC[i%SC.length]}));
+  const scC=Math.min(gp.sections,6),F=window.GA_FORM,cbars=F&&F.chordBars(tot,scC),bpS=cbars||Math.ceil(tot/scC);// long songs: progression cycles at the 16-bar rate (form.js)
+  const fsec=F&&F.sections(tot);
+  const secs=fsec?fsec.map((s,i)=>({label:s.label,startBar:s.startBar,endBar:s.endBar,color:SC[s.unit%SC.length]})):Array.from({length:scC},(_,i)=>({label:SL[Math.min(i,5)],startBar:i*bpS,endBar:Math.min((i+1)*bpS,tot),color:SC[i%SC.length]}));
   const progDeg=(PROG[gp.chordProg]||PROG['Aeolian Loop']);const mLen=(MODES[gp.mode]||MODES['Natural Minor']).length;
   const bcs=Array.from({length:tot},(_,bar)=>{const si=Math.floor(bar/bpS);const deg=progDeg[si%progDeg.length];let pl=0;if(rng()<gp.chordPlaning*.5)pl=[-2,-1,1,2][Math.floor(rng()*4)];let sus=0;if(rng()<gp.suspRate*.28)sus=rng()<.5?1:-1;return{degree:(deg+pl+mLen*3)%mLen,sus};});
   const subs=2;const motif=genMotif(srng(gp.seed^0xABCD),tsN,subs);
@@ -634,6 +640,7 @@ function genTrk(){
       if(v.role==='bass')notes=genBass(v,gp,sc,mLen,bcs,tot,tsN,subs,spb,vRng);
       else if(v.role==='harmony')notes=genHarmony(v,gp,sc,mLen,bcs,tot,tsN,subs,spb,motif,melNotes,vRng);
       else{notes=(v.patternType==='hook'&&window.hookMelody)?hookMelody((gp.seed^(vi*13337)^0x600C)>>>0,{params:gp,bcs,tsN,spb,subs,mLen,tot},v,true):genMelody(v,gp,sc,mLen,bcs,tot,tsN,subs,spb,motif,vRng);if(vi===0)melNotes=notes;}}
+    if(window.GA_FORM)notes=GA_FORM.applyForm(notes,v,{tot,tsN,spb});// long-song arrangement: breakdowns, rests, crashes
     if(window.applyVoicing)notes=applyVoicing(notes,v,spb);// instrument voicing rules (timbres.js)
     notes=fixSamePitchOverlaps(applySwing(mergeHeldNotes(notes,v,spb),v,spb,subs));
     voices.push({...v,notes,muted:false,manualGrid:null});
@@ -650,6 +657,7 @@ function regenVoice(vi){
     if(v.role==='bass')notes=genBass(v,gp,sc,mLen,trk.bcs,trk.tot,tsN,subs,spb,rng);
     else if(v.role==='harmony')notes=genHarmony(v,gp,sc,mLen,trk.bcs,trk.tot,tsN,subs,spb,trk.motif,trk.voices[0]?.notes||[],rng);
     else notes=(v.patternType==='hook'&&window.hookMelody)?hookMelody((seedV^(vi*13337)^0x600C)>>>0,{params:gp,bcs:trk.bcs,tsN,spb,subs,mLen,tot:trk.tot},v,true):genMelody(v,gp,sc,mLen,trk.bcs,trk.tot,tsN,subs,spb,trk.motif,rng);}
+  if(window.GA_FORM)notes=GA_FORM.applyForm(notes,v,{tot:trk.tot,tsN,spb});
   if(window.applyVoicing)notes=applyVoicing(notes,v,spb);
   notes=fixSamePitchOverlaps(applySwing(mergeHeldNotes(notes,v,spb),v,spb,subs));
   trk.voices[vi].notes=notes;trk.voices[vi].manualGrid=null;
@@ -1021,7 +1029,7 @@ function renderPresets(){
   else{h+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px">`;saves.forEach((p,i)=>{h+=`<div style="background:#13102A;border:1px solid rgba(127,119,221,.12);border-radius:8px;padding:10px;display:flex;flex-direction:column"><div style="font-size:11px;font-weight:500;color:var(--txt);margin-bottom:3px">${p.name}</div><div style="font-size:9px;color:#3C3489;margin-bottom:7px">${p.root||'?'} ${p.mode||''} · ${p.tempo||'?'}bpm</div><div style="display:flex;gap:5px;margin-top:auto"><button style="background:var(--acc);border:none;border-radius:4px;padding:4px 0;color:#fff;font-size:11px;cursor:pointer;font-family:var(--fmono);flex:1" onclick="applyP(saves[${i}]);if(saves[${i}].vstate){saves[${i}].vstate.forEach((v,k)=>{vp[k]={...VINIT[k],...v};});}if(saves[${i}].seed){seedV=saves[${i}].seed>>>0;g('sdv').textContent='0x'+seedV.toString(16).toUpperCase().padStart(8,'0');}showV('main');genAndRender()">Apply</button><button style="background:transparent;border:1px solid rgba(200,80,80,.3);border-radius:4px;padding:3px 7px;color:rgba(200,100,100,.7);font-size:10px;cursor:pointer;font-family:var(--fmono)" onclick="delSave(${i})">✕</button></div></div>`;});h+=`</div>`;}
   g('pGrid').innerHTML=h;styleImportRender();
 }
-function applyP(p){const s2=(id,v)=>{const e=g(id);if(e&&v!=null)e.value=v;};s2('prn',p.root);s2('pmd',p.mode);s2('pchp',p.chordProg);s2('pts',p.ts||'4/4');s2('pln',p.length||16);[['pvl','vvl',p.voiceLead,f2],['pcp','vcp',p.chordPlaning,f2],['psr','vsr',p.suspRate,f2],['pps2','vps',p.pedalStr!=null?p.pedalStr:p.pedalStrength,f2],['ptp','vtp',p.tempo,v=>v+' BPM'],['pvc','vvc',p.voices,v=>v],['psc','vsc',p.sections,v=>v]].forEach(([rid,vid,val,fmt])=>{if(val==null)return;s2(rid,val);sv(vid,val,fmt);});}
+function applyP(p){const s2=(id,v)=>{const e=g(id);if(e&&v!=null)e.value=v;};s2('prn',p.root);s2('pmd',p.mode);s2('pchp',p.chordProg);s2('pts',p.ts||'4/4');s2('pln',p.length||16);setTimeout(syncDur,0);[['pvl','vvl',p.voiceLead,f2],['pcp','vcp',p.chordPlaning,f2],['psr','vsr',p.suspRate,f2],['pps2','vps',p.pedalStr!=null?p.pedalStr:p.pedalStrength,f2],['ptp','vtp',p.tempo,v=>v+' BPM'],['pvc','vvc',p.voices,v=>v],['psc','vsc',p.sections,v=>v]].forEach(([rid,vid,val,fmt])=>{if(val==null)return;s2(rid,val);sv(vid,val,fmt);});}
 async function doSave(){const name=g('sName').value.trim();if(!name)return;saves.push({...getGP(),name,vstate:JSON.parse(JSON.stringify(vp.map(v=>({...v,solo:false}))))});await store.set('mcg-presets',saves);g('sName').value='';const m=g('savedMsg');m.style.display='inline';setTimeout(()=>m.style.display='none',2000);renderPresets();}
 async function delSave(i){saves.splice(i,1);await store.set('mcg-presets',saves);renderPresets();}
 
@@ -1038,7 +1046,7 @@ function validateStyle(raw){
   const G=s.global||s;const out={name:String(s.name||'Imported style').slice(0,60),tag:String(s.tag||'Style').slice(0,16),notes:String(s.notes||''),global:{},voices:[]};
   const pickEnum=(k,v,list,loose)=>{if(v==null)return;const hit=list.find(x=>String(x).toLowerCase()===String(v).toLowerCase());if(hit==null){W.push(k+': "'+v+'" is not valid, ignored (allowed: '+list.join(', ')+')');return;}out.global[k]=hit;};
   pickEnum('root',G.root,ST_ENUM.root);pickEnum('mode',G.mode,ST_ENUM.mode);pickEnum('chordProg',G.chordProg,ST_ENUM.chordProg);pickEnum('ts',G.ts,ST_ENUM.ts);
-  if(G.length!=null){const L=+G.length;if(ST_ENUM.length.includes(L))out.global.length=L;else W.push('length: '+G.length+' is not one of 4/8/16/24 bars, ignored');}
+  if(G.length!=null){const L=Math.round(+G.length);if(L>=4&&L<=256)out.global.length=L;else W.push('length: '+G.length+' must be 4-256 bars, ignored');}
   const num=(k,v,lo,hi,int)=>{if(v==null)return;let n=+v;if(!isFinite(n)){W.push(k+': not a number, ignored');return;}const c=Math.min(hi,Math.max(lo,int?Math.round(n):n));if(c!==n)W.push(k+': '+n+' clamped to '+c);out.global[k]=c;};
   num('tempo',G.tempo,40,220,true);num('voices',G.voices,1,4,true);num('sections',G.sections,2,6,true);num('suspRate',G.suspRate,0,1);num('voiceLead',G.voiceLead,0,1);num('chordPlaning',G.chordPlaning,0,1);num('pedalStr',G.pedalStr!=null?G.pedalStr:G.pedalStrength,0,1);
   if(s.seed!=null){const sd=typeof s.seed==='string'?parseInt(s.seed,16):+s.seed;if(isFinite(sd)&&sd>0)out.seed=(sd>>>0)||1;else W.push('seed: not usable, a random seed will be kept');}
@@ -1317,6 +1325,7 @@ g('e3').onclick=function(){
   catch(e){console.error(e);alert('Export failed: '+e.message);}
 };
 
+g('ptp').addEventListener('input',syncDur);g('pts').addEventListener('change',syncDur);syncDur();
 (async()=>{const sp=await store.get('mcg-presets');if(sp)saves=sp;genAndRender();})();
 </script>
 <!-- natmel.js (Claude, 2026-12): phrase-planned melodies + per-bar chord progressions. Console: setProg([0,3,6,0]); natBest(24, seedV) -->

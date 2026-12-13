@@ -33,7 +33,7 @@ Unspecified voice knobs fall back to that role's defaults.
 - **root**: C C# D D# E F F# G G# A A# B
 - **mode**: Natural Minor, Major, Dorian, Phrygian, Lydian, Mixolydian, Harmonic Minor, Blues, Pentatonic Minor
 - **chordProg**: Aeolian Loop, Classic Minor, Dark Descending, Plagal, Phrygian Cadence, Circle of 5ths, Deceptive, Dorian Vamp
-- **ts**: 4/4, 3/4, 6/8, 5/4 | **length** (bars): 4, 8, 16, 24 | **tempo** 40-220 | **sections** 2-6 | **voices** 1-4
+- **ts**: 4/4, 3/4, 6/8, 5/4 | **length** (bars): any whole number 4-256 | **tempo** 40-220 | **sections** 2-6 | **voices** 1-4
 - **role**: melody, bass, harmony, drums (drums are always "Drum Kit")
 - **timbre**: Dark Strings, Warm Brass, Ethereal Pad, Bell Choir, Plucked, Synth Lead, Hollow Winds, Choir, Xylophone,
   Vibraphone, Timpani, **Acoustic Guitar, Electric Guitar, Distorted Guitar**,
@@ -100,7 +100,11 @@ to make Distorted Guitar chords root+5th only); `window.GA_VOICING_OFF` disables
 - No vocals, no samples, no real guitar techniques (bends, slides, palm mutes, tapping).
 - Kick only on beats 1 and 3 (+ `kickExtra` ghosts); fixed 8-drum-part kit; half-time/latin patterns only.
 - 8th-note grid (no 16th rolls); max 4 voices, one chord per bar.
-- Max length 24 bars; at slow tempos that's long, at fast tempos short. Seconds = bars x beats x 60 / tempo; aim 30-120 s.
+- Length 4-256 bars (UI slider is in seconds, max 10 min, snapped to whole bars). Seconds = bars x beats x 60 / tempo.
+  4/8/16/24 bars generate exactly as before. Other lengths use form.js: hook melodies follow 16-bar units
+  Theme (A A' B A') / Bridge (C C' A' A') / Development (B B' A A') / Reprise, and always end on the tonic.
+  Past 24 bars the chords cycle at the 16-bar rate, bridges open with a 4-bar drums-out breakdown, the development
+  has a melody-rest phrase, and a crash marks each unit. For 1-3 min game loops, 32-64 bars is the sweet spot.
 - Chord changes follow the chosen `chordProg` per section, not a custom progression.
 
 ## Style -> lever cheat sheet

@@ -61,3 +61,10 @@ How the 85 tracks were rendered without clicking: headless Chrome (Playwright) d
 - 4 new presets: Robot Assembly Line, Robot Core Chamber, Aquarium Kelp Garden, Aquarium Reef Current.
 - `node tests/voicing.test.js`: fuzzes every rule set with 300 random voices each.
 - Manual piano-roll edits are not re-checked against the rules (your edit wins).
+
+## Longer songs: duration slider + form.js
+- The Length dropdown (4/8/16/24) is now a slider in seconds (up to 10 min) that snaps to whole bars, so exports still
+  loop seamlessly. Label shows time and bars. Bars stay fixed when tempo/time signature change (capped at 10 min).
+- form.js (pure): phrase plan for any length, chord rate and arrangement for long songs (see SKILL.md). hook.js uses it
+  for non-legacy lengths and handles a short final phrase (cadence on its last bar). Style JSON accepts length 4-256.
+- 4/8/16/24-bar songs are bit-identical to before (all presets, and hook melodies at each legacy length, checked).

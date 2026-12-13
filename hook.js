@@ -4,7 +4,7 @@
 //   - one 1-bar motif = rhythm cell + scale-step shape; a second motif for the B section
 //   - 4-bar phrase: motif / motif sequenced / motif again / cadence (step into a long goal note)
 //   - question phrases end on the chord's 3rd or 5th, answers end home on the tonic
-//   - form 16 bars: A A' B A'   24: A A' B B' A A'   8: A A'
+//   - form 16 bars: A A' B A'   24: A A' B B' A A'   8: A A'   any other length: form.js phrase plan (adds a C bridge motif)
 //   - strictly diatonic (no chromatic ornaments); strong beats snap to the REAL chord's tones
 // In the site: melody pattern "hook" (genTrk/regenVoice call hookMelody). Console: hookApply(seedV).
 // Uses the page's helpers (buildScale, m2n, srng, applySwing, fixSamePitchOverlaps, regenVoice).
@@ -74,22 +74,29 @@
       const from = rng() < .7 ? 1 : -1;               // usually step DOWN into the goal
       c.forEach(([st, len], k) => { const i = clampI(goalI + from * (n - 1 - k)); push(bar, bT, st, len, k === n - 1 ? goalI : i, k === n - 1); });
     }
-    function phrase(b0, motif, center, answer, lift, devel) {
-      const a = playBar(b0, motif, center + lift);
+    function phrase(b0, motif, center, answer, lift, devel, len) {
+      const L = len || 4, cb0 = b0 + L - 1;           // short final phrase (length not a multiple of 4): cadence on its last bar
+      const a = L > 1 ? playBar(b0, motif, center + lift) : center + lift;
       const k1 = devel ? DEV[Math.floor(rng() * DEV.length)] : null, k2 = devel ? DEV[Math.floor(rng() * DEV.length)] : null;
-      if (b0 + 1 < tot) playBar(b0 + 1, k1 ? vary(motif, k1) : motif, a + (rng() < .6 ? 1 : 2));   // sequence up a step or third
-      if (b0 + 2 < tot) playBar(b0 + 2, k2 && rng() < .7 ? vary(motif, k2) : motif, devel && rng() < .5 ? a + (rng() < .5 ? 2 : -2) : a);   // restate or develop
-      if (b0 + 3 < tot) {
-        const cb = b0 + 3; let goal;
+      if (b0 + 1 < tot && b0 + 1 < cb0) playBar(b0 + 1, k1 ? vary(motif, k1) : motif, a + (rng() < .6 ? 1 : 2));   // sequence up a step or third
+      if (b0 + 2 < tot && b0 + 2 < cb0) playBar(b0 + 2, k2 && rng() < .7 ? vary(motif, k2) : motif, devel && rng() < .5 ? a + (rng() < .5 ? 2 : -2) : a);   // restate or develop
+      if (cb0 < tot) {
+        const cb = cb0; let goal;
         if (answer) { goal = [tonI, tonI + mLen, tonI - mLen].filter(x => x >= loI && x <= hiI).sort((x, y) => Math.abs(x - center) - Math.abs(y - center))[0]; }
         else { const d = deg(cb); const cands = []; for (let i = loI; i <= hiI; i++) { const x = i % mLen; if (x === (d + 2) % mLen || x === (d + 4) % mLen) cands.push(i); } goal = cands.sort((x, y) => Math.abs(x - center - lift) - Math.abs(y - center - lift))[0] ?? snapCT(center, cb); }
         cadence(cb, goal);
       }
     }
     const center = tonI + 2;                         // start around the 3rd
+    const F = window.GA_FORM;
+    if (F && !F.isLegacy(tot)) {                     // any other length: planned form (form.js), keeps developing
+      const MC = mkMotif(), seen = {}, M = { A: MA, B: MB, C: MC }, LIFT = { A: 0, B: 2, C: 4 };
+      F.phrasePlan(tot).forEach(ph => { if (!ph.rest) phrase(ph.b0, M[ph.motif], center, ph.answer, LIFT[ph.motif], !!seen[ph.motif], ph.len); seen[ph.motif] = 1; });
+    } else {
     const plan = tot >= 24 ? ['A', "A'", 'B', "B'", 'A', "A'"] : tot >= 16 ? ['A', "A'", 'B', "A'"] : ['A', "A'"];
     const seen = {};   // first appearance of A / B is plain; every later phrase develops the motif
     plan.forEach((k, p) => { const b0 = p * 4; if (b0 >= tot) return; const B = k[0] === 'B'; phrase(b0, B ? MB : MA, center, k.endsWith("'"), B ? 2 : 0, !!seen[k[0]]); seen[k[0]] = 1; });
+    }
     notes.sort((a, b) => a.time - b.time);
     notes.forEach(n => { if (n.time > 0.01) n.time += (rng() - .5) * .01; });   // +-5 ms human timing
     return raw ? notes : fixSamePitchOverlaps(applySwing(notes, v, spb, subs));
